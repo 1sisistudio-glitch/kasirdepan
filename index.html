@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>KASIR FLOW — Simple Cash Management</title>
+    <title>Kasirin Brey — by ragknoct M3</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Plus Jakarta Sans & Inter -->
@@ -28,10 +28,12 @@
                         sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
                     },
                     colors: {
-                        navy: {
-                            800: '#1E293B',
-                            900: '#0F172A',
-                            950: '#090D16'
+                        brand: {
+                            amber: '#F59E0B',
+                            orange: '#FB923C',
+                            pink: '#EC4899',
+                            purple: '#7C3AED',
+                            violet: '#8B5CF6'
                         }
                     }
                 }
@@ -42,9 +44,25 @@
     <style>
         body {
             font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-            background-color: #F8FAFC;
-            color: #0F172A;
+            background-color: #FAFAFC;
+            color: #1E1B2E;
             -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Signature Sunset-Violet Gradient (Yellow-Orange -> Pink -> Purple) */
+        .bg-brand-gradient {
+            background: linear-gradient(135deg, #F59E0B 0%, #EC4899 52%, #7C3AED 100%);
+        }
+        .bg-brand-gradient-hover:hover {
+            background: linear-gradient(135deg, #D97706 0%, #DB2777 52%, #6D28D9 100%);
+        }
+        .bg-brand-soft {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.08) 0%, rgba(236, 72, 153, 0.08) 50%, rgba(124, 58, 237, 0.08) 100%);
+        }
+        .text-brand-gradient {
+            background: linear-gradient(135deg, #F59E0B 0%, #EC4899 50%, #7C3AED 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
 
         /* Custom Scrollbar */
@@ -53,14 +71,14 @@
             height: 6px;
         }
         ::-webkit-scrollbar-track {
-            background: #F1F5F9;
+            background: #F5F3FF;
         }
         ::-webkit-scrollbar-thumb {
-            background: #CBD5E1;
+            background: #DDD6FE;
             border-radius: 9999px;
         }
         ::-webkit-scrollbar-thumb:hover {
-            background: #94A3B8;
+            background: #C4B5FD;
         }
 
         /* Print Media Styles */
@@ -86,43 +104,45 @@
         }
 
         .tab-active {
-            background-color: #0F172A;
+            background: linear-gradient(135deg, #F59E0B 0%, #EC4899 55%, #7C3AED 100%);
             color: #FFFFFF;
+            box-shadow: 0 4px 12px -2px rgba(236, 72, 153, 0.28);
         }
         .mobile-nav-active {
-            color: #0F172A;
+            color: #EC4899;
             font-weight: 700;
         }
         .mobile-nav-active svg {
-            color: #0F172A;
+            color: #7C3AED;
             stroke-width: 2.5px;
         }
     </style>
 </head>
-<body class="antialiased selection:bg-slate-900 selection:text-white pb-20 md:pb-0">
+<body class="antialiased selection:bg-pink-500 selection:text-white pb-20 md:pb-0">
 
     <!-- Toast Notification Container -->
     <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-    <!-- Lock / Shift Switcher Overlay (Optional Login/Logout Simulation) -->
-    <div id="auth-lock-screen" class="fixed inset-0 bg-slate-900/95 backdrop-blur-sm z-[90] hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 sm:p-8 border border-slate-100">
-            <div class="flex items-center justify-center w-14 h-14 rounded-2xl bg-slate-900 text-white mx-auto mb-4 shadow-lg">
+    <!-- Lock / Shift Switcher Overlay -->
+    <div id="auth-lock-screen" class="fixed inset-0 bg-purple-950/90 backdrop-blur-md z-[90] hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 sm:p-8 border border-pink-100">
+            <div class="flex items-center justify-center w-14 h-14 rounded-2xl bg-brand-gradient text-white mx-auto mb-4 shadow-lg shadow-pink-500/25">
                 <i data-lucide="wallet" class="w-7 h-7"></i>
             </div>
-            <h2 class="text-2xl font-extrabold text-center text-slate-900">KASIR FLOW</h2>
-            <p class="text-center text-slate-500 text-sm mb-6">Pilih atau masuk sebagai petugas kasir untuk melanjutkan</p>
+            <h2 class="text-2xl font-extrabold text-center text-slate-900">Kasirin Brey</h2>
+            <p class="text-center text-pink-600 font-semibold text-xs tracking-wide mb-1">by ragknoct M3</p>
+            <p class="text-center text-slate-500 text-xs mb-6">Masuk sebagai petugas kasir untuk membuka shift</p>
             
             <form id="login-cashier-form" class="space-y-4">
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Nama Petugas Kasir</label>
-                    <input type="text" id="login-cashier-name" required placeholder="Contoh: Rina Sari" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-900 text-sm font-medium">
+                    <input type="text" id="login-cashier-name" required placeholder="Contoh: Rina Sari" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-pink-500 text-sm font-medium">
                 </div>
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">PIN Akses (Opsional / Default: 1234)</label>
-                    <input type="password" id="login-cashier-pin" maxlength="6" placeholder="••••" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-900 text-sm font-medium tracking-widest">
+                    <input type="password" id="login-cashier-pin" maxlength="6" placeholder="••••" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-pink-500 text-sm font-medium tracking-widest">
                 </div>
-                <button type="submit" class="w-full py-3.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl transition flex items-center justify-center gap-2 shadow-md">
+                <button type="submit" class="w-full py-3.5 bg-brand-gradient bg-brand-gradient-hover text-white font-bold rounded-xl transition flex items-center justify-center gap-2 shadow-md shadow-pink-500/25">
                     <i data-lucide="log-in" class="w-4 h-4"></i>
                     <span>Mulai Shift Kasir</span>
                 </button>
@@ -132,53 +152,53 @@
 
     <div class="flex min-h-screen">
         <!-- DESKTOP SIDEBAR -->
-        <aside class="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-white border-r border-slate-200/80 z-30 no-print">
-            <!-- Brand Logo -->
-            <div class="flex items-center gap-3 px-6 h-20 border-b border-slate-100">
-                <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-sm shrink-0">
-                    <i data-lucide="wallet" class="w-5 h-5"></i>
+        <aside class="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-white border-r border-purple-100/80 z-30 no-print">
+            <!-- Brand Logo (Matching Uploaded Layout with Yellow-Orange, Pink & Purple Gradient) -->
+            <div class="flex items-center gap-3.5 px-6 h-20 border-b border-purple-100/70">
+                <div class="w-11 h-11 rounded-2xl bg-brand-gradient text-white flex items-center justify-center shadow-md shadow-pink-500/20 shrink-0">
+                    <i data-lucide="wallet" class="w-5 h-5 stroke-[2.2]"></i>
                 </div>
-                <div>
-                    <h1 class="font-extrabold text-lg tracking-tight text-slate-900 leading-none">KASIR FLOW</h1>
-                    <p class="text-[11px] font-medium text-slate-400 mt-1">Simple Cash Management</p>
+                <div class="min-w-0">
+                    <h1 class="font-extrabold text-lg tracking-tight text-slate-900 leading-tight truncate">Kasirin Brey</h1>
+                    <p class="text-[11px] font-semibold text-slate-400 mt-0.5 truncate">by ragknoct M3</p>
                 </div>
             </div>
 
             <!-- Navigation Links -->
             <nav class="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto">
-                <button onclick="switchPage('dashboard')" data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+                <button onclick="switchPage('dashboard')" data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-pink-50/70 hover:text-pink-700 transition">
                     <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
                     <span>Dashboard</span>
                 </button>
-                <button onclick="switchPage('history')" data-nav="history" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+                <button onclick="switchPage('history')" data-nav="history" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-pink-50/70 hover:text-pink-700 transition">
                     <i data-lucide="history" class="w-5 h-5"></i>
                     <span>Riwayat Transaksi</span>
                 </button>
-                <button onclick="switchPage('reports')" data-nav="reports" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+                <button onclick="switchPage('reports')" data-nav="reports" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-pink-50/70 hover:text-pink-700 transition">
                     <i data-lucide="file-bar-chart-2" class="w-5 h-5"></i>
                     <span>Laporan Keuangan</span>
                 </button>
-                <button onclick="switchPage('balance')" data-nav="balance" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+                <button onclick="switchPage('balance')" data-nav="balance" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-pink-50/70 hover:text-pink-700 transition">
                     <i data-lucide="scale" class="w-5 h-5"></i>
                     <span>Manajemen Saldo Kas</span>
                 </button>
-                <button onclick="switchPage('settings')" data-nav="settings" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+                <button onclick="switchPage('settings')" data-nav="settings" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-pink-50/70 hover:text-pink-700 transition">
                     <i data-lucide="settings" class="w-5 h-5"></i>
                     <span>Pengaturan</span>
                 </button>
             </nav>
 
             <!-- Cashier Session Card -->
-            <div class="p-4 border-t border-slate-100">
-                <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/60">
+            <div class="p-4 border-t border-purple-100/70">
+                <div class="bg-brand-soft rounded-2xl p-3.5 border border-pink-200/60">
                     <div class="flex items-center justify-between mb-1">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Kasir Aktif</span>
-                        <span id="sync-badge-desktop" class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-purple-700">Kasir Aktif</span>
+                        <span id="sync-badge-desktop" class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white text-emerald-700 border border-emerald-200 shadow-2xs">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Tersimpan
                         </span>
                     </div>
                     <p id="sidebar-cashier-name" class="text-sm font-bold text-slate-900 truncate">Admin Kasir</p>
-                    <button onclick="lockCashierSession()" class="mt-2.5 w-full py-1.5 px-3 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-xs font-semibold text-slate-700 flex items-center justify-center gap-1.5 transition">
+                    <button onclick="lockCashierSession()" class="mt-2.5 w-full py-1.5 px-3 rounded-xl bg-white border border-purple-200/80 hover:bg-purple-50 text-xs font-bold text-purple-800 flex items-center justify-center gap-1.5 transition">
                         <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
                         <span>Ganti / Kunci Shift</span>
                     </button>
@@ -189,18 +209,18 @@
         <!-- MAIN CONTENT WRAPPER -->
         <div class="flex-1 md:pl-64 flex flex-col min-w-0">
             <!-- TOP STICKY HEADER -->
-            <header class="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-8 h-16 sm:h-20 flex items-center justify-between gap-4 no-print">
+            <header class="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-purple-100/80 px-4 sm:px-8 h-16 sm:h-20 flex items-center justify-between gap-4 no-print">
                 <div class="flex items-center gap-3 min-w-0">
-                    <div class="md:hidden w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0">
-                        <i data-lucide="wallet" class="w-4 h-4"></i>
+                    <div class="md:hidden w-10 h-10 rounded-xl bg-brand-gradient text-white flex items-center justify-center shrink-0 shadow-sm">
+                        <i data-lucide="wallet" class="w-5 h-5"></i>
                     </div>
                     <div class="min-w-0">
                         <div class="flex items-center gap-2">
                             <h2 id="header-business-name" class="font-extrabold text-base sm:text-lg text-slate-900 truncate">Toko Maju Jaya</h2>
-                            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-600">IDR</span>
+                            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200/80">IDR</span>
                         </div>
                         <p class="text-xs text-slate-500 truncate">
-                            Petugas: <span id="header-cashier-name" class="font-semibold text-slate-700">Admin Kasir</span> • <span id="header-current-date">Hari Ini</span>
+                            <span class="md:hidden font-bold text-pink-600">Kasirin Brey • </span>Petugas: <span id="header-cashier-name" class="font-semibold text-purple-800">Admin Kasir</span> • <span id="header-current-date">Hari Ini</span>
                         </p>
                     </div>
                 </div>
@@ -214,7 +234,7 @@
                         <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
                         <span>Uang Keluar</span>
                     </button>
-                    <button onclick="openTransactionModal('IN')" class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 hover:bg-slate-800 text-white shadow-sm hover:shadow transition active:scale-[0.99]">
+                    <button onclick="openTransactionModal('IN')" class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-bold bg-brand-gradient bg-brand-gradient-hover text-white shadow-md shadow-pink-500/20 hover:shadow-lg transition active:scale-[0.99]">
                         <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
                         <span>Tambah Transaksi</span>
                     </button>
@@ -240,23 +260,24 @@
 
                     <!-- 4 Summary Cards -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-                        <!-- Total Saldo Kas -->
-                        <div class="bg-slate-900 text-white rounded-2xl p-5 shadow-md relative overflow-hidden">
-                            <div class="flex items-center justify-between mb-3">
-                                <span class="text-xs font-semibold uppercase tracking-wider text-slate-300">Total Saldo Kas</span>
-                                <div class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center">
+                        <!-- Total Saldo Kas (Signature Yellow-Orange -> Pink -> Purple Gradient) -->
+                        <div class="bg-brand-gradient text-white rounded-2xl p-5 shadow-lg shadow-pink-500/20 relative overflow-hidden">
+                            <div class="absolute -right-6 -bottom-6 w-28 h-28 rounded-full bg-white/10 pointer-events-none"></div>
+                            <div class="flex items-center justify-between mb-3 relative">
+                                <span class="text-xs font-bold uppercase tracking-wider text-amber-100">Total Saldo Kas</span>
+                                <div class="w-9 h-9 rounded-xl bg-white/20 backdrop-blur-xs flex items-center justify-center">
                                     <i data-lucide="wallet" class="w-5 h-5 text-white"></i>
                                 </div>
                             </div>
-                            <p id="dash-total-balance" class="text-2xl sm:text-2xl font-extrabold tracking-tight">Rp 0</p>
-                            <p class="text-xs text-slate-400 mt-2 flex items-center gap-1">
-                                <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i>
+                            <p id="dash-total-balance" class="text-2xl sm:text-2xl font-extrabold tracking-tight relative">Rp 0</p>
+                            <p class="text-xs text-white/90 mt-2 flex items-center gap-1 relative font-medium">
+                                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-200"></i>
                                 <span>Saldo real-time terakumulasi</span>
                             </p>
                         </div>
 
                         <!-- Uang Masuk Hari Ini -->
-                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+                        <div class="bg-white rounded-2xl p-5 border border-purple-100/80 shadow-sm">
                             <div class="flex items-center justify-between mb-3">
                                 <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Uang Masuk Hari Ini</span>
                                 <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
@@ -268,7 +289,7 @@
                         </div>
 
                         <!-- Uang Keluar Hari Ini -->
-                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+                        <div class="bg-white rounded-2xl p-5 border border-purple-100/80 shadow-sm">
                             <div class="flex items-center justify-between mb-3">
                                 <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Uang Keluar Hari Ini</span>
                                 <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
@@ -280,10 +301,10 @@
                         </div>
 
                         <!-- Total Transaksi Hari Ini -->
-                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+                        <div class="bg-white rounded-2xl p-5 border border-purple-100/80 shadow-sm">
                             <div class="flex items-center justify-between mb-3">
                                 <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Transaksi Hari Ini</span>
-                                <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
+                                <div class="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
                                     <i data-lucide="receipt" class="w-5 h-5"></i>
                                 </div>
                             </div>
@@ -293,17 +314,17 @@
                     </div>
 
                     <!-- Interactive Chart Section -->
-                    <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm">
+                    <div class="bg-white rounded-2xl p-5 sm:p-6 border border-purple-100/80 shadow-sm">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                             <div>
                                 <h3 class="text-base sm:text-lg font-bold text-slate-900">Arus Kas Masuk & Keluar</h3>
                                 <p class="text-xs text-slate-500">Perbandingan visual pemasukan dan pengeluaran usaha</p>
                             </div>
-                            <div class="inline-flex p-1 bg-slate-100 rounded-xl self-start sm:self-auto">
-                                <button onclick="setChartPeriod('daily')" data-chart-period="daily" class="chart-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition">Harian</button>
-                                <button onclick="setChartPeriod('weekly')" data-chart-period="weekly" class="chart-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Mingguan</button>
-                                <button onclick="setChartPeriod('monthly')" data-chart-period="monthly" class="chart-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Bulanan</button>
-                                <button onclick="setChartPeriod('yearly')" data-chart-period="yearly" class="chart-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Tahunan</button>
+                            <div class="inline-flex p-1 bg-purple-50/80 rounded-xl self-start sm:self-auto border border-purple-100">
+                                <button onclick="setChartPeriod('daily')" data-chart-period="daily" class="chart-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-gradient text-white shadow-xs transition">Harian</button>
+                                <button onclick="setChartPeriod('weekly')" data-chart-period="weekly" class="chart-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-purple-800 transition">Mingguan</button>
+                                <button onclick="setChartPeriod('monthly')" data-chart-period="monthly" class="chart-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-purple-800 transition">Bulanan</button>
+                                <button onclick="setChartPeriod('yearly')" data-chart-period="yearly" class="chart-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-purple-800 transition">Tahunan</button>
                             </div>
                         </div>
                         <div class="relative h-64 sm:h-72 w-full">
@@ -312,13 +333,13 @@
                     </div>
 
                     <!-- Recent Transactions Table -->
-                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-                        <div class="p-5 sm:p-6 border-b border-slate-100 flex items-center justify-between">
+                    <div class="bg-white rounded-2xl border border-purple-100/80 shadow-sm overflow-hidden">
+                        <div class="p-5 sm:p-6 border-b border-purple-100/60 flex items-center justify-between">
                             <div>
                                 <h3 class="text-base sm:text-lg font-bold text-slate-900">Transaksi Terbaru</h3>
                                 <p class="text-xs text-slate-500">Menampilkan 8 aktivitas kas terakhir</p>
                             </div>
-                            <button onclick="switchPage('history')" class="text-xs sm:text-sm font-bold text-slate-900 hover:underline flex items-center gap-1">
+                            <button onclick="switchPage('history')" class="text-xs sm:text-sm font-bold text-pink-600 hover:text-purple-700 flex items-center gap-1 transition">
                                 <span>Lihat Semua</span>
                                 <i data-lucide="chevron-right" class="w-4 h-4"></i>
                             </button>
@@ -326,7 +347,7 @@
                         <div class="overflow-x-auto">
                             <table class="w-full text-left border-collapse">
                                 <thead>
-                                    <tr class="bg-slate-50/80 border-b border-slate-100 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                    <tr class="bg-purple-50/50 border-b border-purple-100/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                                         <th class="py-3.5 px-5">Waktu</th>
                                         <th class="py-3.5 px-5">Keterangan</th>
                                         <th class="py-3.5 px-5">Kategori</th>
@@ -350,21 +371,21 @@
                             <p class="text-xs sm:text-sm text-slate-500">Kelola, cari, edit, atau hapus catatan kas masuk & keluar</p>
                         </div>
                         <div class="flex items-center gap-2">
-                            <span id="history-count-badge" class="px-3 py-1.5 rounded-xl bg-slate-200/70 text-slate-800 text-xs font-bold">0 Transaksi</span>
+                            <span id="history-count-badge" class="px-3.5 py-1.5 rounded-xl bg-purple-100/80 text-purple-800 text-xs font-bold">0 Transaksi</span>
                         </div>
                     </div>
 
                     <!-- Filter & Search Card -->
-                    <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm space-y-4">
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 border border-purple-100/80 shadow-sm space-y-4">
                         <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
                             <!-- Search Input -->
                             <div class="md:col-span-5 relative">
-                                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                                <input type="text" id="filter-search" oninput="renderHistoryPage()" placeholder="Cari keterangan atau nama kasir..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900">
+                                <i data-lucide="search" class="w-4 h-4 text-pink-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                                <input type="text" id="filter-search" oninput="renderHistoryPage()" placeholder="Cari keterangan atau nama kasir..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-pink-500">
                             </div>
                             <!-- Type Filter -->
                             <div class="md:col-span-2">
-                                <select id="filter-type" onchange="renderHistoryPage()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-slate-900 bg-white">
+                                <select id="filter-type" onchange="renderHistoryPage()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-pink-500 bg-white">
                                     <option value="ALL">Semua Jenis</option>
                                     <option value="IN">Uang Masuk</option>
                                     <option value="OUT">Uang Keluar</option>
@@ -372,13 +393,13 @@
                             </div>
                             <!-- Category Filter -->
                             <div class="md:col-span-3">
-                                <select id="filter-category" onchange="renderHistoryPage()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-slate-900 bg-white">
+                                <select id="filter-category" onchange="renderHistoryPage()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-pink-500 bg-white">
                                     <option value="ALL">Semua Kategori</option>
                                 </select>
                             </div>
                             <!-- Payment Method Filter -->
                             <div class="md:col-span-2">
-                                <select id="filter-method" onchange="renderHistoryPage()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-slate-900 bg-white">
+                                <select id="filter-method" onchange="renderHistoryPage()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-pink-500 bg-white">
                                     <option value="ALL">Semua Metode</option>
                                     <option value="Cash">Cash</option>
                                     <option value="Transfer">Transfer</option>
@@ -393,7 +414,7 @@
                                 <input type="date" id="filter-date-start" onchange="renderHistoryPage()" class="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-700 font-medium">
                                 <span class="text-slate-400">s/d</span>
                                 <input type="date" id="filter-date-end" onchange="renderHistoryPage()" class="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-700 font-medium">
-                                <button onclick="resetHistoryFilters()" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 font-semibold transition">Reset Filter</button>
+                                <button onclick="resetHistoryFilters()" class="px-2.5 py-1.5 rounded-lg text-pink-600 hover:bg-pink-50 font-semibold transition">Reset Filter</button>
                             </div>
 
                             <div class="flex items-center gap-2 text-xs">
@@ -407,11 +428,11 @@
                     </div>
 
                     <!-- Full Transactions Table -->
-                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                    <div class="bg-white rounded-2xl border border-purple-100/80 shadow-sm overflow-hidden">
                         <div class="overflow-x-auto">
                             <table class="w-full text-left border-collapse">
                                 <thead>
-                                    <tr class="bg-slate-50 border-b border-slate-200/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                    <tr class="bg-purple-50/50 border-b border-purple-100/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                                         <th class="py-3.5 px-5">Tanggal & Jam</th>
                                         <th class="py-3.5 px-5">Keterangan</th>
                                         <th class="py-3.5 px-5">Kategori</th>
@@ -441,11 +462,11 @@
                                 <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
                                 <span>Export Excel</span>
                             </button>
-                            <button onclick="exportReportPDF()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition">
+                            <button onclick="exportReportPDF()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-pink-600 hover:bg-pink-700 text-white shadow-sm transition">
                                 <i data-lucide="file-text" class="w-4 h-4"></i>
                                 <span>Export PDF</span>
                             </button>
-                            <button onclick="window.print()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white shadow-sm transition">
+                            <button onclick="window.print()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-purple-700 hover:bg-purple-800 text-white shadow-sm transition">
                                 <i data-lucide="printer" class="w-4 h-4"></i>
                                 <span>Cetak</span>
                             </button>
@@ -453,14 +474,14 @@
                     </div>
 
                     <!-- Period Selector -->
-                    <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm no-print space-y-3">
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 border border-purple-100/80 shadow-sm no-print space-y-3">
                         <div class="flex flex-wrap items-center gap-2">
-                            <button onclick="setReportPreset('today')" data-report-preset="today" class="report-preset-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white transition">Hari Ini</button>
-                            <button onclick="setReportPreset('yesterday')" data-report-preset="yesterday" class="report-preset-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Kemarin</button>
-                            <button onclick="setReportPreset('last7')" data-report-preset="last7" class="report-preset-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">7 Hari Terakhir</button>
-                            <button onclick="setReportPreset('thisMonth')" data-report-preset="thisMonth" class="report-preset-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Bulan Ini</button>
-                            <button onclick="setReportPreset('lastMonth')" data-report-preset="lastMonth" class="report-preset-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Bulan Sebelumnya</button>
-                            <button onclick="setReportPreset('custom')" data-report-preset="custom" class="report-preset-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Pilih Tanggal Sendiri</button>
+                            <button onclick="setReportPreset('today')" data-report-preset="today" class="report-preset-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-brand-gradient text-white shadow-xs transition">Hari Ini</button>
+                            <button onclick="setReportPreset('yesterday')" data-report-preset="yesterday" class="report-preset-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-purple-50 text-purple-800 hover:bg-purple-100 transition">Kemarin</button>
+                            <button onclick="setReportPreset('last7')" data-report-preset="last7" class="report-preset-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-purple-50 text-purple-800 hover:bg-purple-100 transition">7 Hari Terakhir</button>
+                            <button onclick="setReportPreset('thisMonth')" data-report-preset="thisMonth" class="report-preset-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-purple-50 text-purple-800 hover:bg-purple-100 transition">Bulan Ini</button>
+                            <button onclick="setReportPreset('lastMonth')" data-report-preset="lastMonth" class="report-preset-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-purple-50 text-purple-800 hover:bg-purple-100 transition">Bulan Sebelumnya</button>
+                            <button onclick="setReportPreset('custom')" data-report-preset="custom" class="report-preset-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-purple-50 text-purple-800 hover:bg-purple-100 transition">Pilih Tanggal Sendiri</button>
                         </div>
                         <div id="report-custom-range" class="hidden flex flex-wrap items-center gap-3 pt-2 border-t border-slate-100">
                             <div class="flex items-center gap-2">
@@ -476,28 +497,28 @@
 
                     <!-- PRINTABLE REPORT AREA -->
                     <div id="printable-report" class="space-y-6">
-                        <!-- Print Header (Visible mostly when printing) -->
-                        <div class="hidden print:block border-b-2 border-slate-900 pb-4 mb-4">
+                        <!-- Print Header (Visible when printing) -->
+                        <div class="hidden print:block border-b-2 border-purple-800 pb-4 mb-4">
                             <h1 id="print-business-name" class="text-2xl font-extrabold text-slate-900">Toko Maju Jaya</h1>
-                            <p class="text-sm text-slate-600">Laporan Arus Kas • Periode: <span id="print-period-label">-</span></p>
+                            <p class="text-sm text-slate-600">Laporan Arus Kas • Kasirin Brey (by ragknoct M3) • Periode: <span id="print-period-label">-</span></p>
                         </div>
 
                         <!-- 4 Report Summary Cards -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+                            <div class="bg-white rounded-2xl p-5 border border-purple-100/80 shadow-sm">
                                 <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Pemasukan</p>
                                 <p id="rep-total-in" class="text-xl sm:text-2xl font-extrabold text-emerald-600 mt-2">Rp 0</p>
                             </div>
-                            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+                            <div class="bg-white rounded-2xl p-5 border border-purple-100/80 shadow-sm">
                                 <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Pengeluaran</p>
                                 <p id="rep-total-out" class="text-xl sm:text-2xl font-extrabold text-rose-600 mt-2">Rp 0</p>
                             </div>
-                            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+                            <div class="bg-white rounded-2xl p-5 border border-purple-100/80 shadow-sm">
                                 <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Selisih (Net Cash Flow)</p>
                                 <p id="rep-net-flow" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">Rp 0</p>
                             </div>
-                            <div class="bg-slate-900 text-white rounded-2xl p-5 shadow-sm">
-                                <p class="text-xs font-bold uppercase tracking-wider text-slate-300">Saldo Kas Saat Ini</p>
+                            <div class="bg-brand-gradient text-white rounded-2xl p-5 shadow-md shadow-pink-500/15">
+                                <p class="text-xs font-bold uppercase tracking-wider text-amber-100">Saldo Kas Saat Ini</p>
                                 <p id="rep-ending-balance" class="text-xl sm:text-2xl font-extrabold mt-2">Rp 0</p>
                             </div>
                         </div>
@@ -505,7 +526,7 @@
                         <!-- Breakdown by Category & Payment Method -->
                         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                             <!-- Category Breakdown -->
-                            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm">
+                            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-purple-100/80 shadow-sm">
                                 <h3 class="text-base font-bold text-slate-900 mb-4">Rekap Berdasarkan Kategori</h3>
                                 <div id="rep-category-list" class="space-y-3">
                                     <!-- Dynamic -->
@@ -513,7 +534,7 @@
                             </div>
 
                             <!-- Payment Method Breakdown -->
-                            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm">
+                            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-purple-100/80 shadow-sm">
                                 <h3 class="text-base font-bold text-slate-900 mb-4">Rekap Metode Pembayaran</h3>
                                 <div id="rep-method-list" class="space-y-3">
                                     <!-- Dynamic -->
@@ -522,15 +543,15 @@
                         </div>
 
                         <!-- Detailed Transactions in Period -->
-                        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-                            <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+                        <div class="bg-white rounded-2xl border border-purple-100/80 shadow-sm overflow-hidden">
+                            <div class="p-5 border-b border-purple-100/60 flex items-center justify-between">
                                 <h3 class="text-base font-bold text-slate-900">Rincian Transaksi Periode Terpilih</h3>
-                                <span id="rep-period-badge" class="text-xs font-semibold text-slate-500">Hari Ini</span>
+                                <span id="rep-period-badge" class="text-xs font-bold text-pink-600">Hari Ini</span>
                             </div>
                             <div class="overflow-x-auto">
                                 <table class="w-full text-left border-collapse">
                                     <thead>
-                                        <tr class="bg-slate-50 border-b border-slate-200/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                        <tr class="bg-purple-50/50 border-b border-purple-100/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                                             <th class="py-3 px-5">Tanggal & Jam</th>
                                             <th class="py-3 px-5">Keterangan</th>
                                             <th class="py-3 px-5">Kategori</th>
@@ -556,24 +577,24 @@
                     </div>
 
                     <!-- Transparent Formula Card -->
-                    <div class="bg-slate-900 text-white rounded-2xl p-6 shadow-md">
-                        <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">Rumus Perhitungan Saldo Otomatis</p>
+                    <div class="bg-brand-gradient text-white rounded-2xl p-6 shadow-lg shadow-pink-500/20">
+                        <p class="text-xs font-bold uppercase tracking-wider text-amber-100 mb-4">Rumus Perhitungan Saldo Otomatis</p>
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-center">
-                            <div class="bg-white/10 rounded-xl p-4">
-                                <span class="text-xs text-slate-300 block">Saldo Awal</span>
+                            <div class="bg-white/15 backdrop-blur-xs rounded-xl p-4 border border-white/15">
+                                <span class="text-xs text-amber-100 block">Saldo Awal</span>
                                 <span id="bal-formula-initial" class="text-lg font-extrabold mt-1 block">Rp 0</span>
                             </div>
-                            <div class="bg-emerald-500/20 border border-emerald-500/30 rounded-xl p-4">
-                                <span class="text-xs text-emerald-300 block">+ Total Uang Masuk</span>
-                                <span id="bal-formula-in" class="text-lg font-extrabold text-emerald-400 mt-1 block">Rp 0</span>
+                            <div class="bg-white/15 backdrop-blur-xs rounded-xl p-4 border border-white/15">
+                                <span class="text-xs text-emerald-200 block">+ Total Uang Masuk</span>
+                                <span id="bal-formula-in" class="text-lg font-extrabold text-emerald-200 mt-1 block">Rp 0</span>
                             </div>
-                            <div class="bg-rose-500/20 border border-rose-500/30 rounded-xl p-4">
-                                <span class="text-xs text-rose-300 block">- Total Uang Keluar</span>
-                                <span id="bal-formula-out" class="text-lg font-extrabold text-rose-400 mt-1 block">Rp 0</span>
+                            <div class="bg-white/15 backdrop-blur-xs rounded-xl p-4 border border-white/15">
+                                <span class="text-xs text-rose-200 block">- Total Uang Keluar</span>
+                                <span id="bal-formula-out" class="text-lg font-extrabold text-rose-200 mt-1 block">Rp 0</span>
                             </div>
-                            <div class="bg-white text-slate-900 rounded-xl p-4 shadow">
-                                <span class="text-xs font-bold text-slate-500 block">= Saldo Akhir Kas</span>
-                                <span id="bal-formula-final" class="text-xl font-extrabold text-slate-900 mt-1 block">Rp 0</span>
+                            <div class="bg-white text-slate-900 rounded-xl p-4 shadow-md">
+                                <span class="text-xs font-bold text-pink-600 block">= Saldo Akhir Kas</span>
+                                <span id="bal-formula-final" class="text-xl font-extrabold text-purple-900 mt-1 block">Rp 0</span>
                             </div>
                         </div>
                     </div>
@@ -581,9 +602,9 @@
                     <!-- Initial Balance & Cash Opname / Adjustment -->
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                         <!-- Set Initial Balance -->
-                        <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm">
+                        <div class="bg-white rounded-2xl p-6 border border-purple-100/80 shadow-sm">
                             <div class="flex items-center gap-3 mb-4">
-                                <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-900 flex items-center justify-center">
+                                <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center">
                                     <i data-lucide="landmark" class="w-5 h-5"></i>
                                 </div>
                                 <div>
@@ -594,18 +615,18 @@
                             <form id="form-initial-balance" class="space-y-4">
                                 <div>
                                     <label class="block text-xs font-bold text-slate-600 mb-1.5">Nominal Saldo Awal (Rp)</label>
-                                    <input type="text" id="input-initial-balance" inputmode="numeric" required class="w-full px-4 py-3 rounded-xl border border-slate-200 font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900" placeholder="0">
+                                    <input type="text" id="input-initial-balance" inputmode="numeric" required class="w-full px-4 py-3 rounded-xl border border-slate-200 font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-600" placeholder="0">
                                 </div>
-                                <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">
+                                <button type="submit" class="w-full py-3 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-bold text-sm transition shadow-sm">
                                     Simpan Saldo Awal
                                 </button>
                             </form>
                         </div>
 
                         <!-- Cash Adjustment (Selisih Laci) -->
-                        <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm">
+                        <div class="bg-white rounded-2xl p-6 border border-purple-100/80 shadow-sm">
                             <div class="flex items-center gap-3 mb-4">
-                                <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                                <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
                                     <i data-lucide="sliders" class="w-5 h-5"></i>
                                 </div>
                                 <div>
@@ -616,13 +637,13 @@
                             <form id="form-adjust-balance" class="space-y-4">
                                 <div>
                                     <label class="block text-xs font-bold text-slate-600 mb-1.5">Saldo Fisik Aktual di Laci (Rp)</label>
-                                    <input type="text" id="input-actual-balance" inputmode="numeric" required class="w-full px-4 py-3 rounded-xl border border-slate-200 font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900" placeholder="Masukkan total uang fisik saat ini">
+                                    <input type="text" id="input-actual-balance" inputmode="numeric" required class="w-full px-4 py-3 rounded-xl border border-slate-200 font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500" placeholder="Masukkan total uang fisik saat ini">
                                 </div>
                                 <div>
                                     <label class="block text-xs font-bold text-slate-600 mb-1.5">Catatan / Alasan Penyesuaian</label>
-                                    <input type="text" id="input-adjust-reason" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" placeholder="Contoh: Selisih kembalian receh shift pagi">
+                                    <input type="text" id="input-adjust-reason" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" placeholder="Contoh: Selisih kembalian receh shift pagi">
                                 </div>
-                                <button type="submit" class="w-full py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm transition">
+                                <button type="submit" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm transition shadow-sm">
                                     Catat Penyesuaian Saldo
                                 </button>
                             </form>
@@ -630,15 +651,15 @@
                     </div>
 
                     <!-- Balance Change Audit Log -->
-                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-                        <div class="p-5 border-b border-slate-100">
+                    <div class="bg-white rounded-2xl border border-purple-100/80 shadow-sm overflow-hidden">
+                        <div class="p-5 border-b border-purple-100/60">
                             <h3 class="text-base font-bold text-slate-900">Riwayat Perubahan & Penyesuaian Saldo</h3>
                             <p class="text-xs text-slate-500">Catatan audit perubahan saldo awal dan penyesuaian selisih kas</p>
                         </div>
                         <div class="overflow-x-auto">
                             <table class="w-full text-left border-collapse">
                                 <thead>
-                                    <tr class="bg-slate-50 border-b border-slate-200/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                    <tr class="bg-purple-50/50 border-b border-purple-100/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                                         <th class="py-3.5 px-5">Waktu</th>
                                         <th class="py-3.5 px-5">Jenis Perubahan</th>
                                         <th class="py-3.5 px-5">Keterangan</th>
@@ -658,24 +679,24 @@
                 <section id="page-settings" class="page-section hidden space-y-6">
                     <div>
                         <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Pengaturan Sistem</h2>
-                        <p class="text-xs sm:text-sm text-slate-500">Konfigurasi profil usaha, kategori transaksi, dan manajemen data</p>
+                        <p class="text-xs sm:text-sm text-slate-500">Konfigurasi profil usaha, kategori transaksi, dan cadangan data</p>
                     </div>
 
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                         <!-- Business & Cashier Profile -->
-                        <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm space-y-4">
+                        <div class="bg-white rounded-2xl p-6 border border-purple-100/80 shadow-sm space-y-4">
                             <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
-                                <i data-lucide="store" class="w-5 h-5 text-slate-700"></i>
+                                <i data-lucide="store" class="w-5 h-5 text-pink-600"></i>
                                 <span>Profil Usaha & Kasir</span>
                             </h3>
                             <form id="form-business-settings" class="space-y-4">
                                 <div>
                                     <label class="block text-xs font-bold text-slate-600 mb-1.5">Nama Usaha / Toko</label>
-                                    <input type="text" id="set-business-name" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-slate-900">
+                                    <input type="text" id="set-business-name" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-pink-500">
                                 </div>
                                 <div>
                                     <label class="block text-xs font-bold text-slate-600 mb-1.5">Nama Petugas Kasir Aktif</label>
-                                    <input type="text" id="set-cashier-name" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-slate-900">
+                                    <input type="text" id="set-cashier-name" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-pink-500">
                                 </div>
                                 <div class="grid grid-cols-2 gap-3">
                                     <div>
@@ -684,35 +705,40 @@
                                     </div>
                                     <div>
                                         <label class="block text-xs font-bold text-slate-600 mb-1.5">PIN Kunci Shift</label>
-                                        <input type="text" id="set-cashier-pin" maxlength="6" placeholder="1234" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-slate-900">
+                                        <input type="text" id="set-cashier-pin" maxlength="6" placeholder="1234" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-pink-500">
                                     </div>
                                 </div>
-                                <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">
+                                <button type="submit" class="w-full py-3 rounded-xl bg-brand-gradient bg-brand-gradient-hover text-white font-bold text-sm transition shadow-sm">
                                     Simpan Pengaturan Profil
                                 </button>
                             </form>
                         </div>
 
                         <!-- Data & Account Management -->
-                        <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm flex flex-col justify-between space-y-5">
+                        <div class="bg-white rounded-2xl p-6 border border-purple-100/80 shadow-sm flex flex-col justify-between space-y-5">
                             <div class="space-y-4">
                                 <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
-                                    <i data-lucide="database" class="w-5 h-5 text-slate-700"></i>
-                                    <span>Manajemen Data & Akun</span>
+                                    <i data-lucide="database" class="w-5 h-5 text-purple-600"></i>
+                                    <span>Backup, Restore & Akun</span>
                                 </h3>
                                 <p class="text-xs text-slate-500 leading-relaxed">
-                                    Semua transaksi tersimpan otomatis di perangkat Anda (dan tersinkronisasi jika layanan cloud aktif). Anda dapat mengunduh cadangan data atau mengatur ulang data demo.
+                                    Data tersimpan otomatis di browser perangkat ini. Gunakan fitur Backup & Restore JSON jika ingin memindahkan data ke perangkat lain setelah deploy di Vercel.
                                 </p>
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                                    <button onclick="downloadBackupJSON()" class="py-2.5 px-4 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-800 flex items-center justify-center gap-2 transition">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                                    <button onclick="downloadBackupJSON()" class="py-2.5 px-4 rounded-xl border border-purple-200 bg-purple-50/50 hover:bg-purple-100/70 text-xs font-bold text-purple-800 flex items-center justify-center gap-2 transition">
                                         <i data-lucide="download" class="w-4 h-4"></i>
                                         <span>Backup Data (JSON)</span>
                                     </button>
-                                    <button onclick="lockCashierSession()" class="py-2.5 px-4 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-800 flex items-center justify-center gap-2 transition">
-                                        <i data-lucide="user-check" class="w-4 h-4"></i>
-                                        <span>Ganti Akun Kasir</span>
-                                    </button>
+                                    <label class="cursor-pointer py-2.5 px-4 rounded-xl border border-amber-200 bg-amber-50/60 hover:bg-amber-100/70 text-xs font-bold text-amber-800 flex items-center justify-center gap-2 transition">
+                                        <i data-lucide="upload" class="w-4 h-4"></i>
+                                        <span>Restore Data (JSON)</span>
+                                        <input type="file" id="restore-json-input" accept=".json" class="hidden" onchange="handleRestoreJSON(event)">
+                                    </label>
                                 </div>
+                                <button onclick="lockCashierSession()" class="w-full py-2.5 px-4 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-800 flex items-center justify-center gap-2 transition">
+                                    <i data-lucide="user-check" class="w-4 h-4 text-pink-600"></i>
+                                    <span>Ganti / Kunci Akun Kasir</span>
+                                </button>
                             </div>
 
                             <div class="pt-4 border-t border-slate-100">
@@ -727,7 +753,7 @@
                     <!-- Category Management -->
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                         <!-- Income Categories -->
-                        <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm">
+                        <div class="bg-white rounded-2xl p-6 border border-purple-100/80 shadow-sm">
                             <div class="flex items-center justify-between mb-4">
                                 <div>
                                     <h3 class="text-base font-bold text-emerald-700">Kategori Uang Masuk</h3>
@@ -744,7 +770,7 @@
                         </div>
 
                         <!-- Expense Categories -->
-                        <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm">
+                        <div class="bg-white rounded-2xl p-6 border border-purple-100/80 shadow-sm">
                             <div class="flex items-center justify-between mb-4">
                                 <div>
                                     <h3 class="text-base font-bold text-rose-700">Kategori Uang Keluar</h3>
@@ -767,7 +793,7 @@
     </div>
 
     <!-- MOBILE BOTTOM NAVIGATION BAR -->
-    <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 flex items-center justify-around h-16 px-1 no-print">
+    <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-purple-100 z-30 flex items-center justify-around h-16 px-1 no-print">
         <button onclick="switchPage('dashboard')" data-mobile-nav="dashboard" class="mobile-nav-btn flex flex-col items-center justify-center w-full h-full text-slate-400 text-[11px] font-medium gap-1">
             <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
             <span>Dashboard</span>
@@ -791,11 +817,11 @@
     </nav>
 
     <!-- ==================== MODAL: ADD / EDIT TRANSACTION ==================== -->
-    <div id="transaction-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full border border-slate-100 overflow-hidden my-auto">
-            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+    <div id="transaction-modal" class="fixed inset-0 bg-purple-950/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full border border-purple-100 overflow-hidden my-auto">
+            <div class="px-6 py-4 border-b border-purple-100/70 flex items-center justify-between bg-brand-soft">
                 <h3 id="modal-tx-title" class="text-lg font-extrabold text-slate-900">Tambah Transaksi Baru</h3>
-                <button onclick="closeTransactionModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+                <button onclick="closeTransactionModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-white transition">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
@@ -822,8 +848,8 @@
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Nominal (Rupiah) *</label>
                     <div class="relative">
-                        <span class="absolute left-4 top-1/2 -translate-y-1/2 font-extrabold text-slate-400 text-lg">Rp</span>
-                        <input type="text" id="tx-amount" inputmode="numeric" required placeholder="0" class="w-full pl-12 pr-4 py-3.5 rounded-xl border border-slate-300 text-xl font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900">
+                        <span class="absolute left-4 top-1/2 -translate-y-1/2 font-extrabold text-pink-500 text-lg">Rp</span>
+                        <input type="text" id="tx-amount" inputmode="numeric" required placeholder="0" class="w-full pl-12 pr-4 py-3.5 rounded-xl border border-slate-300 text-xl font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-pink-500">
                     </div>
                 </div>
 
@@ -831,7 +857,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Kategori *</label>
-                        <select id="tx-category" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-slate-900">
+                        <select id="tx-category" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-pink-500">
                             <!-- Dynamic based on IN/OUT -->
                         </select>
                     </div>
@@ -840,15 +866,15 @@
                         <div class="grid grid-cols-3 gap-1.5">
                             <label class="cursor-pointer">
                                 <input type="radio" name="tx-method" value="Cash" class="peer sr-only" checked>
-                                <div class="py-2.5 text-center rounded-xl border border-slate-200 text-xs font-bold text-slate-600 peer-checked:bg-slate-900 peer-checked:text-white peer-checked:border-slate-900 transition">Cash</div>
+                                <div class="py-2.5 text-center rounded-xl border border-slate-200 text-xs font-bold text-slate-600 peer-checked:bg-purple-700 peer-checked:text-white peer-checked:border-purple-700 transition">Cash</div>
                             </label>
                             <label class="cursor-pointer">
                                 <input type="radio" name="tx-method" value="Transfer" class="peer sr-only">
-                                <div class="py-2.5 text-center rounded-xl border border-slate-200 text-xs font-bold text-slate-600 peer-checked:bg-slate-900 peer-checked:text-white peer-checked:border-slate-900 transition">Transfer</div>
+                                <div class="py-2.5 text-center rounded-xl border border-slate-200 text-xs font-bold text-slate-600 peer-checked:bg-purple-700 peer-checked:text-white peer-checked:border-purple-700 transition">Transfer</div>
                             </label>
                             <label class="cursor-pointer">
                                 <input type="radio" name="tx-method" value="QRIS" class="peer sr-only">
-                                <div class="py-2.5 text-center rounded-xl border border-slate-200 text-xs font-bold text-slate-600 peer-checked:bg-slate-900 peer-checked:text-white peer-checked:border-slate-900 transition">QRIS</div>
+                                <div class="py-2.5 text-center rounded-xl border border-slate-200 text-xs font-bold text-slate-600 peer-checked:bg-purple-700 peer-checked:text-white peer-checked:border-purple-700 transition">QRIS</div>
                             </label>
                         </div>
                     </div>
@@ -857,7 +883,7 @@
                 <!-- Description -->
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Keterangan Transaksi *</label>
-                    <input type="text" id="tx-description" required placeholder="Contoh: Penjualan produk paket A / Beli kertas A4" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-slate-900">
+                    <input type="text" id="tx-description" required placeholder="Contoh: Penjualan produk paket A / Beli kertas A4" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-pink-500">
                 </div>
 
                 <!-- Date, Time, Cashier -->
@@ -879,7 +905,7 @@
                 <!-- Submit Buttons -->
                 <div class="pt-3 flex items-center justify-end gap-3 border-t border-slate-100">
                     <button type="button" onclick="closeTransactionModal()" class="px-5 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition">Batal</button>
-                    <button type="submit" id="btn-save-tx" class="px-6 py-2.5 rounded-xl text-sm font-bold bg-slate-900 hover:bg-slate-800 text-white shadow-sm transition flex items-center gap-2">
+                    <button type="submit" id="btn-save-tx" class="px-6 py-2.5 rounded-xl text-sm font-bold bg-brand-gradient bg-brand-gradient-hover text-white shadow-md shadow-pink-500/20 transition flex items-center gap-2">
                         <i data-lucide="check" class="w-4 h-4"></i>
                         <span>Simpan Transaksi</span>
                     </button>
@@ -889,8 +915,8 @@
     </div>
 
     <!-- ==================== MODAL: CONFIRMATION DIALOG ==================== -->
-    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[60] hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 border border-slate-100 text-center">
+    <div id="confirm-modal" class="fixed inset-0 bg-purple-950/60 backdrop-blur-xs z-[60] hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 border border-purple-100 text-center">
             <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-4">
                 <i data-lucide="alert-triangle" class="w-6 h-6"></i>
             </div>
@@ -1240,14 +1266,14 @@
             const target = document.getElementById(`page-${pageName}`);
             if (target) target.classList.remove('hidden');
 
-            // Desktop nav styling
+                    // Desktop nav styling
             document.querySelectorAll('.nav-btn').forEach(btn => {
                 if (btn.dataset.nav === pageName) {
                     btn.classList.add('tab-active');
-                    btn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+                    btn.classList.remove('text-slate-600', 'hover:bg-pink-50/70', 'hover:text-pink-700');
                 } else {
                     btn.classList.remove('tab-active');
-                    btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+                    btn.classList.add('text-slate-600', 'hover:bg-pink-50/70', 'hover:text-pink-700');
                 }
             });
 
@@ -1274,9 +1300,9 @@
             currentChartPeriod = period;
             document.querySelectorAll('.chart-filter-btn').forEach(btn => {
                 if (btn.dataset.chartPeriod === period) {
-                    btn.className = 'chart-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition';
+                    btn.className = 'chart-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-gradient text-white shadow-xs transition';
                 } else {
-                    btn.className = 'chart-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+                    btn.className = 'chart-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-purple-800 transition';
                 }
             });
             renderChart();
@@ -1381,7 +1407,7 @@
                             }
                         },
                         tooltip: {
-                            backgroundColor: '#0F172A',
+                            backgroundColor: '#3B0764',
                             padding: 12,
                             cornerRadius: 10,
                             callbacks: {
@@ -1754,9 +1780,9 @@
             currentReportPreset = preset;
             document.querySelectorAll('.report-preset-btn').forEach(btn => {
                 if (btn.dataset.reportPreset === preset) {
-                    btn.className = 'report-preset-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white transition';
+                    btn.className = 'report-preset-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-brand-gradient text-white shadow-xs transition';
                 } else {
-                    btn.className = 'report-preset-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+                    btn.className = 'report-preset-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-purple-50 text-purple-800 hover:bg-purple-100 transition';
                 }
             });
 
@@ -1957,16 +1983,16 @@
             // Header
             doc.setFontSize(16);
             doc.setFont('helvetica', 'bold');
-            doc.text(bizName, 14, 18);
+            doc.text(`${bizName} — Kasirin Brey`, 14, 18);
 
             doc.setFontSize(10);
             doc.setFont('helvetica', 'normal');
             doc.setTextColor(100);
-            doc.text(`Laporan Keuangan KASIR FLOW • Periode: ${currentReportPeriodText}`, 14, 25);
+            doc.text(`Laporan Keuangan (by ragknoct M3) • Periode: ${currentReportPeriodText}`, 14, 25);
             doc.text(`Dicetak pada: ${formatIndoDate(getTodayStr(0))} ${getCurrentTimeStr()} WIB`, 14, 30);
 
             // Summary Box
-            doc.setTextColor(15, 23, 42);
+            doc.setTextColor(88, 28, 135);
             doc.setFont('helvetica', 'bold');
             doc.text(`Total Pemasukan: ${formatRupiah(sumIn)}`, 14, 40);
             doc.text(`Total Pengeluaran: ${formatRupiah(sumOut)}`, 85, 40);
@@ -1987,10 +2013,10 @@
                 head: [['No', 'Waktu', 'Keterangan', 'Kategori', 'Metode', 'Jenis', 'Nominal']],
                 body: bodyData,
                 styles: { fontSize: 8, cellPadding: 2.5 },
-                headStyles: { fillColor: [15, 23, 42] }
+                headStyles: { fillColor: [124, 58, 237] }
             });
 
-            doc.save(`Laporan_KasirFlow_${getTodayStr(0)}.pdf`);
+            doc.save(`Laporan_KasirinBrey_${getTodayStr(0)}.pdf`);
             showToast('File PDF berhasil diunduh!');
         }
 
@@ -2172,11 +2198,34 @@
             const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(window.appState, null, 2));
             const dlAnchor = document.createElement('a');
             dlAnchor.setAttribute("href", dataStr);
-            dlAnchor.setAttribute("download", `Backup_KasirFlow_${getTodayStr(0)}.json`);
+            dlAnchor.setAttribute("download", `Backup_KasirinBrey_${getTodayStr(0)}.json`);
             document.body.appendChild(dlAnchor);
             dlAnchor.click();
             dlAnchor.remove();
             showToast('File backup JSON berhasil diunduh!');
+        }
+
+        function handleRestoreJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed && parsed.settings && Array.isArray(parsed.transactions)) {
+                        window.appState = parsed;
+                        saveState();
+                        refreshAllUI();
+                        showToast('Data berhasil dipulihkan dari file backup!');
+                    } else {
+                        showToast('Format file JSON tidak valid!', 'error');
+                    }
+                } catch (err) {
+                    showToast('Gagal membaca file backup JSON!', 'error');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
         }
 
         function confirmResetDemoData() {
