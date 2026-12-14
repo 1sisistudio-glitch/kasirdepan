@@ -928,6 +928,7 @@
 
         let unsubscribeStoreListener = null;
         let unsubscribeUsersListener = null;
+        let isRegisteringNewStore = false; // Flag pencegah race condition saat register
 
         window.currentUserProfile = null;
         window.registeredStoreUsers = [];
@@ -946,7 +947,7 @@
             balanceLogs: []
         };
 
-        // Fungsi menyimpan state toko ke Cloud Firestore (Otomatis sinkron ke semua HP & PC)
+        // Fungsi menyimpan state toko ke Cloud Firestore
         window.saveStateToCloud = async function() {
             if (!window.currentUserProfile || !window.currentUserProfile.storeId) return;
             try {
@@ -960,12 +961,84 @@
                 }, { merge: true });
             } catch (err) {
                 console.error("Gagal sinkronisasi ke cloud:", err);
-                showToast("Gagal menyinkronkan data ke server!", "error");
+                showToast("Gagal menyinkronkan data ke server: " + err.message, "error");
             }
         };
 
-        // Monitor Status Login / Logout secara teratur
+        // Helper untuk memulai sinkronisasi real-time setelah profil dipastikan ada
+        function startRealtimeListeners(profile) {
+            const loader = document.getElementById('app-loader');
+            const authScreen = document.getElementById('auth-screen');
+
+            window.currentUserProfile = profile;
+            authScreen.classList.add('hidden');
+
+            const storeRef = doc(db, 'stores', profile.storeId);
+            unsubscribeStoreListener = onSnapshot(storeRef, (docSnap) => {
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    window.appState.settings = data.settings || window.appState.settings;
+                    window.appState.categories = data.categories || window.appState.categories;
+                    window.appState.transactions = data.transactions || [];
+                    window.appState.balanceLogs = data.balanceLogs || [];
+                    window.refreshAllUI();
+                }
+                loader.classList.add('hidden');
+            }, (err) => {
+                console.error("Firestore snapshot error:", err);
+                loader.classList.add('hidden');
+                showToast("Akses database ditolak. Cek Firestore Rules!", "error");
+            });
+
+            const usersQuery = query(collection(db, 'users'), where('storeId', '==', profile.storeId));
+            unsubscribeUsersListener = onSnapshot(usersQuery, (snapshot) => {
+                window.registeredStoreUsers = [];
+                snapshot.forEach(d => {
+                    window.registeredStoreUsers.push({ uid: d.id, ...d.data() });
+                });
+                if (typeof renderRegisteredUsersTable === 'function') {
+                    renderRegisteredUsersTable();
+                }
+            });
+        }
+
+        // Helper membuat dokumen toko & profil owner di Firestore
+        async function createStoreAndOwnerDocs(uid, email, storeName, userName) {
+            const storeId = `STORE-${uid.slice(0, 8).toUpperCase()}`;
+
+            await setDoc(doc(db, 'stores', storeId), {
+                settings: {
+                    businessName: storeName,
+                    currency: 'IDR',
+                    initialBalance: 0
+                },
+                categories: {
+                    IN: ['Penjualan', 'Pembayaran Pelanggan', 'Pelunasan', 'Pendapatan Lainnya'],
+                    OUT: ['Pembelian Bahan', 'Operasional', 'Transportasi', 'Konsumsi', 'Gaji', 'Pengeluaran Lainnya']
+                },
+                transactions: [],
+                balanceLogs: [],
+                ownerUid: uid,
+                createdAt: new Date().toISOString()
+            });
+
+            const profileData = {
+                name: userName,
+                email: email,
+                role: 'owner',
+                storeId: storeId,
+                status: 'active',
+                createdAt: new Date().toISOString()
+            };
+
+            await setDoc(doc(db, 'users', uid), profileData);
+            return { uid, ...profileData };
+        }
+
+        // Monitor Status Login / Logout
         onAuthStateChanged(auth, async (user) => {
+            if (isRegisteringNewStore) return;
+
             const loader = document.getElementById('app-loader');
             const authScreen = document.getElementById('auth-screen');
 
@@ -980,56 +1053,32 @@
             }
 
             try {
-                // Ambil profil user dari koleksi 'users'
                 const userRef = doc(db, 'users', user.uid);
                 const userSnap = await getDoc(userRef);
 
+                let profile;
                 if (!userSnap.exists()) {
-                    await signOut(auth);
-                    showToast("Akun tidak terdaftar di sistem toko!", "error");
-                    return;
+                    // Auto-recovery: Akun ada di Auth tapi belum punya data toko di Firestore
+                    const fallbackName = user.email.split('@')[0];
+                    profile = await createStoreAndOwnerDocs(user.uid, user.email, 'Toko Saya', fallbackName);
+                    showToast("Profil toko otomatis dipulihkan!");
+                } else {
+                    profile = { uid: user.uid, ...userSnap.data() };
                 }
 
-                const profile = { uid: user.uid, ...userSnap.data() };
                 if (profile.status === 'disabled') {
                     await signOut(auth);
                     showToast("Akun Anda telah dinonaktifkan oleh Owner.", "error");
                     return;
                 }
 
-                window.currentUserProfile = profile;
-                authScreen.classList.add('hidden');
-
-                // Listener Real-Time Data Toko (HP <-> PC otomatis terupdate!)
-                const storeRef = doc(db, 'stores', profile.storeId);
-                unsubscribeStoreListener = onSnapshot(storeRef, (docSnap) => {
-                    if (docSnap.exists()) {
-                        const data = docSnap.data();
-                        window.appState.settings = data.settings || window.appState.settings;
-                        window.appState.categories = data.categories || window.appState.categories;
-                        window.appState.transactions = data.transactions || [];
-                        window.appState.balanceLogs = data.balanceLogs || [];
-                        window.refreshAllUI();
-                    }
-                    loader.classList.add('hidden');
-                });
-
-                // Listener Real-Time Daftar Akun Terdaftar di Toko Ini
-                const usersQuery = query(collection(db, 'users'), where('storeId', '==', profile.storeId));
-                unsubscribeUsersListener = onSnapshot(usersQuery, (snapshot) => {
-                    window.registeredStoreUsers = [];
-                    snapshot.forEach(d => {
-                        window.registeredStoreUsers.push({ uid: d.id, ...d.data() });
-                    });
-                    if (typeof renderRegisteredUsersTable === 'function') {
-                        renderRegisteredUsersTable();
-                    }
-                });
+                startRealtimeListeners(profile);
 
             } catch (error) {
                 console.error("Error memuat sesi:", error);
                 loader.classList.add('hidden');
-                showToast("Terjadi kesalahan saat memuat data akun.", "error");
+                authScreen.classList.remove('hidden');
+                showToast("Gagal mengakses Firestore: " + (error.code || error.message), "error");
             }
         });
 
@@ -1065,41 +1114,33 @@
 
             btn.disabled = true;
             btn.innerHTML = `<span>Membuat Toko...</span>`;
+            isRegisteringNewStore = true;
+
             try {
-                const cred = await createUserWithEmailAndPassword(auth, email, password);
-                const storeId = `STORE-${cred.user.uid.slice(0, 8).toUpperCase()}`;
+                let cred;
+                try {
+                    cred = await createUserWithEmailAndPassword(auth, email, password);
+                } catch (authErr) {
+                    if (authErr.code === 'auth/email-already-in-use') {
+                        cred = await signInWithEmailAndPassword(auth, email, password);
+                    } else {
+                        throw authErr;
+                    }
+                }
 
-                // Buat dokumen toko
-                await setDoc(doc(db, 'stores', storeId), {
-                    settings: {
-                        businessName: storeName,
-                        currency: 'IDR',
-                        initialBalance: 0
-                    },
-                    categories: {
-                        IN: ['Penjualan', 'Pembayaran Pelanggan', 'Pelunasan', 'Pendapatan Lainnya'],
-                        OUT: ['Pembelian Bahan', 'Operasional', 'Transportasi', 'Konsumsi', 'Gaji', 'Pengeluaran Lainnya']
-                    },
-                    transactions: [],
-                    balanceLogs: [],
-                    ownerUid: cred.user.uid,
-                    createdAt: new Date().toISOString()
-                });
-
-                // Buat profil user owner
-                await setDoc(doc(db, 'users', cred.user.uid), {
-                    name: userName,
-                    email: email,
-                    role: 'owner',
-                    storeId: storeId,
-                    status: 'active',
-                    createdAt: new Date().toISOString()
-                });
-
+                const profile = await createStoreAndOwnerDocs(cred.user.uid, email, storeName, userName);
+                isRegisteringNewStore = false;
+                startRealtimeListeners(profile);
                 showToast(`Toko "${storeName}" berhasil dibuat!`);
             } catch (err) {
-                let msg = "Gagal mendaftar akun.";
-                if (err.code === 'auth/email-already-in-use') msg = "Email sudah terdaftar! Silakan Login.";
+                isRegisteringNewStore = false;
+                console.error("Register error:", err);
+                let msg = "Gagal mendaftar: " + (err.code || err.message);
+                if (err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential') {
+                    msg = "Email sudah terdaftar dengan password berbeda. Gunakan tab Login.";
+                } else if (err.code === 'permission-denied') {
+                    msg = "Akses Firestore ditolak! Pastikan Rules sudah di-Publish.";
+                }
                 showToast(msg, "error");
             } finally {
                 btn.disabled = false;
@@ -1125,7 +1166,6 @@
             btn.disabled = true;
             btn.textContent = "Mendaftarkan...";
             try {
-                // Gunakan secondaryAuth agar akun Owner saat ini tidak ter-logout
                 const staffCred = await createUserWithEmailAndPassword(secondaryAuth, email, password);
                 await setDoc(doc(db, 'users', staffCred.user.uid), {
                     name: name,
