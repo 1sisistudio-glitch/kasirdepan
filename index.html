@@ -48,8 +48,6 @@
             color: #1E1B2E;
             -webkit-tap-highlight-color: transparent;
         }
-
-        /* Signature Sunset-Violet Gradient (Yellow-Orange -> Pink -> Purple) */
         .bg-brand-gradient {
             background: linear-gradient(135deg, #F59E0B 0%, #EC4899 52%, #7C3AED 100%);
         }
@@ -59,48 +57,19 @@
         .bg-brand-soft {
             background: linear-gradient(135deg, rgba(245, 158, 11, 0.08) 0%, rgba(236, 72, 153, 0.08) 50%, rgba(124, 58, 237, 0.08) 100%);
         }
-        .text-brand-gradient {
-            background: linear-gradient(135deg, #F59E0B 0%, #EC4899 50%, #7C3AED 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #F5F3FF; }
+        ::-webkit-scrollbar-thumb { background: #DDD6FE; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #C4B5FD; }
 
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #F5F3FF;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #DDD6FE;
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #C4B5FD;
-        }
-
-        /* Print Media Styles */
         @media print {
-            body * {
-                visibility: hidden;
-            }
-            #printable-report, #printable-report * {
-                visibility: visible;
-            }
+            body * { visibility: hidden; }
+            #printable-report, #printable-report * { visibility: visible; }
             #printable-report {
-                position: absolute;
-                left: 0;
-                top: 0;
-                width: 100%;
-                background: white !important;
-                padding: 0 !important;
-                margin: 0 !important;
+                position: absolute; left: 0; top: 0; width: 100%;
+                background: white !important; padding: 0 !important; margin: 0 !important;
             }
-            .no-print {
-                display: none !important;
-            }
+            .no-print { display: none !important; }
         }
 
         .tab-active {
@@ -108,14 +77,8 @@
             color: #FFFFFF;
             box-shadow: 0 4px 12px -2px rgba(236, 72, 153, 0.28);
         }
-        .mobile-nav-active {
-            color: #EC4899;
-            font-weight: 700;
-        }
-        .mobile-nav-active svg {
-            color: #7C3AED;
-            stroke-width: 2.5px;
-        }
+        .mobile-nav-active { color: #EC4899; font-weight: 700; }
+        .mobile-nav-active svg { color: #7C3AED; stroke-width: 2.5px; }
     </style>
 </head>
 <body class="antialiased selection:bg-pink-500 selection:text-white pb-20 md:pb-0">
@@ -123,28 +86,66 @@
     <!-- Toast Notification Container -->
     <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-    <!-- Lock / Shift Switcher Overlay -->
-    <div id="auth-lock-screen" class="fixed inset-0 bg-purple-950/90 backdrop-blur-md z-[90] hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 sm:p-8 border border-pink-100">
-            <div class="flex items-center justify-center w-14 h-14 rounded-2xl bg-brand-gradient text-white mx-auto mb-4 shadow-lg shadow-pink-500/25">
+    <!-- Loading Overlay -->
+    <div id="app-loader" class="fixed inset-0 bg-white z-[95] flex flex-col items-center justify-center p-4">
+        <div class="w-14 h-14 rounded-2xl bg-brand-gradient text-white flex items-center justify-center shadow-lg shadow-pink-500/25 animate-bounce mb-4">
+            <i data-lucide="wallet" class="w-7 h-7"></i>
+        </div>
+        <p class="text-sm font-bold text-slate-800">Menghubungkan ke Cloud Kasirin Brey...</p>
+    </div>
+
+    <!-- ==================== AUTH SCREEN (LOGIN / REGISTER) ==================== -->
+    <div id="auth-screen" class="fixed inset-0 bg-purple-950/95 backdrop-blur-md z-[90] hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 sm:p-8 border border-pink-100 my-auto">
+            <div class="flex items-center justify-center w-14 h-14 rounded-2xl bg-brand-gradient text-white mx-auto mb-3 shadow-lg shadow-pink-500/25">
                 <i data-lucide="wallet" class="w-7 h-7"></i>
             </div>
             <h2 class="text-2xl font-extrabold text-center text-slate-900">Kasirin Brey</h2>
-            <p class="text-center text-pink-600 font-semibold text-xs tracking-wide mb-1">by ragknoct M3</p>
-            <p class="text-center text-slate-500 text-xs mb-6">Masuk sebagai petugas kasir untuk membuka shift</p>
-            
-            <form id="login-cashier-form" class="space-y-4">
+            <p class="text-center text-pink-600 font-semibold text-xs tracking-wide mb-5">by ragknoct M3 • Cloud Sync</p>
+
+            <!-- Toggle Login / Register -->
+            <div class="grid grid-cols-2 gap-1 p-1 bg-purple-50 rounded-xl mb-5 border border-purple-100">
+                <button type="button" id="tab-btn-login" onclick="switchAuthTab('login')" class="py-2 rounded-lg text-xs font-bold bg-brand-gradient text-white shadow-xs transition">Masuk (Login)</button>
+                <button type="button" id="tab-btn-register" onclick="switchAuthTab('register')" class="py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-purple-800 transition">Daftar Toko Baru</button>
+            </div>
+
+            <!-- Form Login -->
+            <form id="form-login" class="space-y-4">
                 <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Nama Petugas Kasir</label>
-                    <input type="text" id="login-cashier-name" required placeholder="Contoh: Rina Sari" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-pink-500 text-sm font-medium">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Email Akun</label>
+                    <input type="email" id="login-email" required placeholder="kasir@tokoanda.com" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-pink-500 text-sm font-medium">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">PIN Akses (Opsional / Default: 1234)</label>
-                    <input type="password" id="login-cashier-pin" maxlength="6" placeholder="••••" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-pink-500 text-sm font-medium tracking-widest">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Password</label>
+                    <input type="password" id="login-password" required placeholder="Minimal 6 karakter" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-pink-500 text-sm font-medium">
                 </div>
-                <button type="submit" class="w-full py-3.5 bg-brand-gradient bg-brand-gradient-hover text-white font-bold rounded-xl transition flex items-center justify-center gap-2 shadow-md shadow-pink-500/25">
+                <button type="submit" id="btn-submit-login" class="w-full py-3.5 bg-brand-gradient bg-brand-gradient-hover text-white font-bold rounded-xl transition flex items-center justify-center gap-2 shadow-md shadow-pink-500/25">
                     <i data-lucide="log-in" class="w-4 h-4"></i>
-                    <span>Mulai Shift Kasir</span>
+                    <span>Masuk ke Aplikasi</span>
+                </button>
+            </form>
+
+            <!-- Form Register Toko Baru (Owner) -->
+            <form id="form-register" class="space-y-3.5 hidden">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Nama Toko / Usaha</label>
+                    <input type="text" id="reg-store-name" required placeholder="Contoh: Teh Serumpun" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-pink-500 text-sm font-medium">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Nama Lengkap Owner</label>
+                    <input type="text" id="reg-user-name" required placeholder="Contoh: Rina Sari" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-pink-500 text-sm font-medium">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Email</label>
+                    <input type="email" id="reg-email" required placeholder="email@anda.com" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-pink-500 text-sm font-medium">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Password</label>
+                    <input type="password" id="reg-password" required minlength="6" placeholder="Minimal 6 karakter" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-pink-500 text-sm font-medium">
+                </div>
+                <button type="submit" id="btn-submit-register" class="w-full py-3.5 bg-brand-gradient bg-brand-gradient-hover text-white font-bold rounded-xl transition flex items-center justify-center gap-2 shadow-md shadow-pink-500/25">
+                    <i data-lucide="user-plus" class="w-4 h-4"></i>
+                    <span>Buat Akun & Toko</span>
                 </button>
             </form>
         </div>
@@ -153,7 +154,6 @@
     <div class="flex min-h-screen">
         <!-- DESKTOP SIDEBAR -->
         <aside class="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-white border-r border-purple-100/80 z-30 no-print">
-            <!-- Brand Logo (Matching Uploaded Layout with Yellow-Orange, Pink & Purple Gradient) -->
             <div class="flex items-center gap-3.5 px-6 h-20 border-b border-purple-100/70">
                 <div class="w-11 h-11 rounded-2xl bg-brand-gradient text-white flex items-center justify-center shadow-md shadow-pink-500/20 shrink-0">
                     <i data-lucide="wallet" class="w-5 h-5 stroke-[2.2]"></i>
@@ -164,7 +164,6 @@
                 </div>
             </div>
 
-            <!-- Navigation Links -->
             <nav class="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto">
                 <button onclick="switchPage('dashboard')" data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-pink-50/70 hover:text-pink-700 transition">
                     <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
@@ -184,7 +183,7 @@
                 </button>
                 <button onclick="switchPage('settings')" data-nav="settings" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-pink-50/70 hover:text-pink-700 transition">
                     <i data-lucide="settings" class="w-5 h-5"></i>
-                    <span>Pengaturan</span>
+                    <span>Pengaturan & Akun</span>
                 </button>
             </nav>
 
@@ -192,15 +191,16 @@
             <div class="p-4 border-t border-purple-100/70">
                 <div class="bg-brand-soft rounded-2xl p-3.5 border border-pink-200/60">
                     <div class="flex items-center justify-between mb-1">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-purple-700">Kasir Aktif</span>
-                        <span id="sync-badge-desktop" class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white text-emerald-700 border border-emerald-200 shadow-2xs">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Tersimpan
+                        <span id="sidebar-user-role" class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-purple-100 text-purple-800">OWNER</span>
+                        <span id="sync-badge-desktop" class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white text-emerald-700 border border-emerald-200">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Cloud Sync
                         </span>
                     </div>
-                    <p id="sidebar-cashier-name" class="text-sm font-bold text-slate-900 truncate">Admin Kasir</p>
-                    <button onclick="lockCashierSession()" class="mt-2.5 w-full py-1.5 px-3 rounded-xl bg-white border border-purple-200/80 hover:bg-purple-50 text-xs font-bold text-purple-800 flex items-center justify-center gap-1.5 transition">
+                    <p id="sidebar-cashier-name" class="text-sm font-bold text-slate-900 truncate mt-1">Memuat...</p>
+                    <p id="sidebar-cashier-email" class="text-[11px] text-slate-500 truncate">-</p>
+                    <button onclick="logoutUser()" class="mt-2.5 w-full py-2 px-3 rounded-xl bg-rose-50 border border-rose-200 hover:bg-rose-100 text-xs font-bold text-rose-700 flex items-center justify-center gap-1.5 transition">
                         <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-                        <span>Ganti / Kunci Shift</span>
+                        <span>Keluar (Logout)</span>
                     </button>
                 </div>
             </div>
@@ -208,7 +208,6 @@
 
         <!-- MAIN CONTENT WRAPPER -->
         <div class="flex-1 md:pl-64 flex flex-col min-w-0">
-            <!-- TOP STICKY HEADER -->
             <header class="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-purple-100/80 px-4 sm:px-8 h-16 sm:h-20 flex items-center justify-between gap-4 no-print">
                 <div class="flex items-center gap-3 min-w-0">
                     <div class="md:hidden w-10 h-10 rounded-xl bg-brand-gradient text-white flex items-center justify-center shrink-0 shadow-sm">
@@ -216,11 +215,11 @@
                     </div>
                     <div class="min-w-0">
                         <div class="flex items-center gap-2">
-                            <h2 id="header-business-name" class="font-extrabold text-base sm:text-lg text-slate-900 truncate">Toko Maju Jaya</h2>
-                            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200/80">IDR</span>
+                            <h2 id="header-business-name" class="font-extrabold text-base sm:text-lg text-slate-900 truncate">Kasirin Brey</h2>
+                            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80">LIVE SYNC</span>
                         </div>
                         <p class="text-xs text-slate-500 truncate">
-                            <span class="md:hidden font-bold text-pink-600">Kasirin Brey • </span>Petugas: <span id="header-cashier-name" class="font-semibold text-purple-800">Admin Kasir</span> • <span id="header-current-date">Hari Ini</span>
+                            Petugas: <span id="header-cashier-name" class="font-semibold text-purple-800">-</span> • <span id="header-current-date">Hari Ini</span>
                         </p>
                     </div>
                 </div>
@@ -236,7 +235,10 @@
                     </button>
                     <button onclick="openTransactionModal('IN')" class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-bold bg-brand-gradient bg-brand-gradient-hover text-white shadow-md shadow-pink-500/20 hover:shadow-lg transition active:scale-[0.99]">
                         <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
-                        <span>Tambah Transaksi</span>
+                        <span>Transaksi</span>
+                    </button>
+                    <button onclick="logoutUser()" title="Logout" class="md:hidden p-2.5 rounded-xl bg-rose-50 text-rose-600 border border-rose-200">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
                     </button>
                 </div>
             </header>
@@ -246,7 +248,6 @@
 
                 <!-- ==================== 1. DASHBOARD PAGE ==================== -->
                 <section id="page-dashboard" class="page-section space-y-6">
-                    <!-- Quick Action Bar Mobile/Tablet -->
                     <div class="grid grid-cols-2 gap-3 lg:hidden">
                         <button onclick="openTransactionModal('IN')" class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition">
                             <i data-lucide="plus-circle" class="w-4 h-4"></i>
@@ -258,25 +259,21 @@
                         </button>
                     </div>
 
-                    <!-- 4 Summary Cards -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-                        <!-- Total Saldo Kas (Signature Yellow-Orange -> Pink -> Purple Gradient) -->
                         <div class="bg-brand-gradient text-white rounded-2xl p-5 shadow-lg shadow-pink-500/20 relative overflow-hidden">
-                            <div class="absolute -right-6 -bottom-6 w-28 h-28 rounded-full bg-white/10 pointer-events-none"></div>
                             <div class="flex items-center justify-between mb-3 relative">
                                 <span class="text-xs font-bold uppercase tracking-wider text-amber-100">Total Saldo Kas</span>
-                                <div class="w-9 h-9 rounded-xl bg-white/20 backdrop-blur-xs flex items-center justify-center">
+                                <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center">
                                     <i data-lucide="wallet" class="w-5 h-5 text-white"></i>
                                 </div>
                             </div>
-                            <p id="dash-total-balance" class="text-2xl sm:text-2xl font-extrabold tracking-tight relative">Rp 0</p>
+                            <p id="dash-total-balance" class="text-2xl font-extrabold tracking-tight relative">Rp 0</p>
                             <p class="text-xs text-white/90 mt-2 flex items-center gap-1 relative font-medium">
-                                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-200"></i>
-                                <span>Saldo real-time terakumulasi</span>
+                                <i data-lucide="cloud-check" class="w-3.5 h-3.5 text-amber-200"></i>
+                                <span>Tersinkronisasi otomatis</span>
                             </p>
                         </div>
 
-                        <!-- Uang Masuk Hari Ini -->
                         <div class="bg-white rounded-2xl p-5 border border-purple-100/80 shadow-sm">
                             <div class="flex items-center justify-between mb-3">
                                 <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Uang Masuk Hari Ini</span>
@@ -288,7 +285,6 @@
                             <p id="dash-today-in-count" class="text-xs text-slate-500 mt-2">0 transaksi masuk</p>
                         </div>
 
-                        <!-- Uang Keluar Hari Ini -->
                         <div class="bg-white rounded-2xl p-5 border border-purple-100/80 shadow-sm">
                             <div class="flex items-center justify-between mb-3">
                                 <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Uang Keluar Hari Ini</span>
@@ -300,7 +296,6 @@
                             <p id="dash-today-out-count" class="text-xs text-slate-500 mt-2">0 transaksi keluar</p>
                         </div>
 
-                        <!-- Total Transaksi Hari Ini -->
                         <div class="bg-white rounded-2xl p-5 border border-purple-100/80 shadow-sm">
                             <div class="flex items-center justify-between mb-3">
                                 <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Transaksi Hari Ini</span>
@@ -313,7 +308,6 @@
                         </div>
                     </div>
 
-                    <!-- Interactive Chart Section -->
                     <div class="bg-white rounded-2xl p-5 sm:p-6 border border-purple-100/80 shadow-sm">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                             <div>
@@ -332,7 +326,6 @@
                         </div>
                     </div>
 
-                    <!-- Recent Transactions Table -->
                     <div class="bg-white rounded-2xl border border-purple-100/80 shadow-sm overflow-hidden">
                         <div class="p-5 sm:p-6 border-b border-purple-100/60 flex items-center justify-between">
                             <div>
@@ -355,9 +348,7 @@
                                         <th class="py-3.5 px-5 text-right">Nominal</th>
                                     </tr>
                                 </thead>
-                                <tbody id="dash-recent-tbody" class="divide-y divide-slate-100 text-sm">
-                                    <!-- Rendered dynamically -->
-                                </tbody>
+                                <tbody id="dash-recent-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
                             </table>
                         </div>
                     </div>
@@ -370,36 +361,29 @@
                             <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Riwayat Transaksi</h2>
                             <p class="text-xs sm:text-sm text-slate-500">Kelola, cari, edit, atau hapus catatan kas masuk & keluar</p>
                         </div>
-                        <div class="flex items-center gap-2">
-                            <span id="history-count-badge" class="px-3.5 py-1.5 rounded-xl bg-purple-100/80 text-purple-800 text-xs font-bold">0 Transaksi</span>
-                        </div>
+                        <span id="history-count-badge" class="px-3.5 py-1.5 rounded-xl bg-purple-100/80 text-purple-800 text-xs font-bold self-start">0 Transaksi</span>
                     </div>
 
-                    <!-- Filter & Search Card -->
                     <div class="bg-white rounded-2xl p-4 sm:p-5 border border-purple-100/80 shadow-sm space-y-4">
                         <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
-                            <!-- Search Input -->
                             <div class="md:col-span-5 relative">
                                 <i data-lucide="search" class="w-4 h-4 text-pink-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
                                 <input type="text" id="filter-search" oninput="renderHistoryPage()" placeholder="Cari keterangan atau nama kasir..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-pink-500">
                             </div>
-                            <!-- Type Filter -->
                             <div class="md:col-span-2">
-                                <select id="filter-type" onchange="renderHistoryPage()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-pink-500 bg-white">
+                                <select id="filter-type" onchange="renderHistoryPage()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-medium bg-white">
                                     <option value="ALL">Semua Jenis</option>
                                     <option value="IN">Uang Masuk</option>
                                     <option value="OUT">Uang Keluar</option>
                                 </select>
                             </div>
-                            <!-- Category Filter -->
                             <div class="md:col-span-3">
-                                <select id="filter-category" onchange="renderHistoryPage()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-pink-500 bg-white">
+                                <select id="filter-category" onchange="renderHistoryPage()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-medium bg-white">
                                     <option value="ALL">Semua Kategori</option>
                                 </select>
                             </div>
-                            <!-- Payment Method Filter -->
                             <div class="md:col-span-2">
-                                <select id="filter-method" onchange="renderHistoryPage()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-pink-500 bg-white">
+                                <select id="filter-method" onchange="renderHistoryPage()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-medium bg-white">
                                     <option value="ALL">Semua Metode</option>
                                     <option value="Cash">Cash</option>
                                     <option value="Transfer">Transfer</option>
@@ -416,7 +400,6 @@
                                 <input type="date" id="filter-date-end" onchange="renderHistoryPage()" class="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-700 font-medium">
                                 <button onclick="resetHistoryFilters()" class="px-2.5 py-1.5 rounded-lg text-pink-600 hover:bg-pink-50 font-semibold transition">Reset Filter</button>
                             </div>
-
                             <div class="flex items-center gap-2 text-xs">
                                 <span class="font-semibold text-slate-500">Urutkan:</span>
                                 <select id="filter-sort" onchange="renderHistoryPage()" class="px-3 py-1.5 rounded-lg border border-slate-200 font-semibold text-slate-700 bg-white">
@@ -427,7 +410,6 @@
                         </div>
                     </div>
 
-                    <!-- Full Transactions Table -->
                     <div class="bg-white rounded-2xl border border-purple-100/80 shadow-sm overflow-hidden">
                         <div class="overflow-x-auto">
                             <table class="w-full text-left border-collapse">
@@ -442,9 +424,7 @@
                                         <th class="py-3.5 px-5 text-center">Aksi</th>
                                     </tr>
                                 </thead>
-                                <tbody id="history-tbody" class="divide-y divide-slate-100 text-sm">
-                                    <!-- Rendered dynamically -->
-                                </tbody>
+                                <tbody id="history-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
                             </table>
                         </div>
                     </div>
@@ -473,7 +453,6 @@
                         </div>
                     </div>
 
-                    <!-- Period Selector -->
                     <div class="bg-white rounded-2xl p-4 sm:p-5 border border-purple-100/80 shadow-sm no-print space-y-3">
                         <div class="flex flex-wrap items-center gap-2">
                             <button onclick="setReportPreset('today')" data-report-preset="today" class="report-preset-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-brand-gradient text-white shadow-xs transition">Hari Ini</button>
@@ -495,15 +474,12 @@
                         </div>
                     </div>
 
-                    <!-- PRINTABLE REPORT AREA -->
                     <div id="printable-report" class="space-y-6">
-                        <!-- Print Header (Visible when printing) -->
                         <div class="hidden print:block border-b-2 border-purple-800 pb-4 mb-4">
-                            <h1 id="print-business-name" class="text-2xl font-extrabold text-slate-900">Toko Maju Jaya</h1>
-                            <p class="text-sm text-slate-600">Laporan Arus Kas • Kasirin Brey (by ragknoct M3) • Periode: <span id="print-period-label">-</span></p>
+                            <h1 id="print-business-name" class="text-2xl font-extrabold text-slate-900">Toko</h1>
+                            <p class="text-sm text-slate-600">Laporan Arus Kas • Kasirin Brey • Periode: <span id="print-period-label">-</span></p>
                         </div>
 
-                        <!-- 4 Report Summary Cards -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                             <div class="bg-white rounded-2xl p-5 border border-purple-100/80 shadow-sm">
                                 <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Pemasukan</p>
@@ -523,26 +499,17 @@
                             </div>
                         </div>
 
-                        <!-- Breakdown by Category & Payment Method -->
                         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                            <!-- Category Breakdown -->
                             <div class="bg-white rounded-2xl p-5 sm:p-6 border border-purple-100/80 shadow-sm">
                                 <h3 class="text-base font-bold text-slate-900 mb-4">Rekap Berdasarkan Kategori</h3>
-                                <div id="rep-category-list" class="space-y-3">
-                                    <!-- Dynamic -->
-                                </div>
+                                <div id="rep-category-list" class="space-y-3"></div>
                             </div>
-
-                            <!-- Payment Method Breakdown -->
                             <div class="bg-white rounded-2xl p-5 sm:p-6 border border-purple-100/80 shadow-sm">
                                 <h3 class="text-base font-bold text-slate-900 mb-4">Rekap Metode Pembayaran</h3>
-                                <div id="rep-method-list" class="space-y-3">
-                                    <!-- Dynamic -->
-                                </div>
+                                <div id="rep-method-list" class="space-y-3"></div>
                             </div>
                         </div>
 
-                        <!-- Detailed Transactions in Period -->
                         <div class="bg-white rounded-2xl border border-purple-100/80 shadow-sm overflow-hidden">
                             <div class="p-5 border-b border-purple-100/60 flex items-center justify-between">
                                 <h3 class="text-base font-bold text-slate-900">Rincian Transaksi Periode Terpilih</h3>
@@ -560,9 +527,7 @@
                                             <th class="py-3 px-5 text-right">Nominal</th>
                                         </tr>
                                     </thead>
-                                    <tbody id="rep-transactions-tbody" class="divide-y divide-slate-100 text-sm">
-                                        <!-- Dynamic -->
-                                    </tbody>
+                                    <tbody id="rep-transactions-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
                                 </table>
                             </div>
                         </div>
@@ -576,19 +541,18 @@
                         <p class="text-xs sm:text-sm text-slate-500">Perhitungan otomatis saldo akhir, saldo awal, dan penyesuaian fisik laci kasir</p>
                     </div>
 
-                    <!-- Transparent Formula Card -->
                     <div class="bg-brand-gradient text-white rounded-2xl p-6 shadow-lg shadow-pink-500/20">
                         <p class="text-xs font-bold uppercase tracking-wider text-amber-100 mb-4">Rumus Perhitungan Saldo Otomatis</p>
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-center">
-                            <div class="bg-white/15 backdrop-blur-xs rounded-xl p-4 border border-white/15">
+                            <div class="bg-white/15 rounded-xl p-4 border border-white/15">
                                 <span class="text-xs text-amber-100 block">Saldo Awal</span>
                                 <span id="bal-formula-initial" class="text-lg font-extrabold mt-1 block">Rp 0</span>
                             </div>
-                            <div class="bg-white/15 backdrop-blur-xs rounded-xl p-4 border border-white/15">
+                            <div class="bg-white/15 rounded-xl p-4 border border-white/15">
                                 <span class="text-xs text-emerald-200 block">+ Total Uang Masuk</span>
                                 <span id="bal-formula-in" class="text-lg font-extrabold text-emerald-200 mt-1 block">Rp 0</span>
                             </div>
-                            <div class="bg-white/15 backdrop-blur-xs rounded-xl p-4 border border-white/15">
+                            <div class="bg-white/15 rounded-xl p-4 border border-white/15">
                                 <span class="text-xs text-rose-200 block">- Total Uang Keluar</span>
                                 <span id="bal-formula-out" class="text-lg font-extrabold text-rose-200 mt-1 block">Rp 0</span>
                             </div>
@@ -599,9 +563,7 @@
                         </div>
                     </div>
 
-                    <!-- Initial Balance & Cash Opname / Adjustment -->
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                        <!-- Set Initial Balance -->
                         <div class="bg-white rounded-2xl p-6 border border-purple-100/80 shadow-sm">
                             <div class="flex items-center gap-3 mb-4">
                                 <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center">
@@ -623,7 +585,6 @@
                             </form>
                         </div>
 
-                        <!-- Cash Adjustment (Selisih Laci) -->
                         <div class="bg-white rounded-2xl p-6 border border-purple-100/80 shadow-sm">
                             <div class="flex items-center gap-3 mb-4">
                                 <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
@@ -650,11 +611,9 @@
                         </div>
                     </div>
 
-                    <!-- Balance Change Audit Log -->
                     <div class="bg-white rounded-2xl border border-purple-100/80 shadow-sm overflow-hidden">
                         <div class="p-5 border-b border-purple-100/60">
                             <h3 class="text-base font-bold text-slate-900">Riwayat Perubahan & Penyesuaian Saldo</h3>
-                            <p class="text-xs text-slate-500">Catatan audit perubahan saldo awal dan penyesuaian selisih kas</p>
                         </div>
                         <div class="overflow-x-auto">
                             <table class="w-full text-left border-collapse">
@@ -667,84 +626,105 @@
                                         <th class="py-3.5 px-5 text-right">Selisih / Nilai</th>
                                     </tr>
                                 </thead>
-                                <tbody id="balance-logs-tbody" class="divide-y divide-slate-100 text-sm">
-                                    <!-- Dynamic -->
-                                </tbody>
+                                <tbody id="balance-logs-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
                             </table>
                         </div>
                     </div>
                 </section>
 
-                <!-- ==================== 5. SETTINGS & CATEGORIES PAGE ==================== -->
+                <!-- ==================== 5. SETTINGS & ACCOUNT MANAGEMENT PAGE ==================== -->
                 <section id="page-settings" class="page-section hidden space-y-6">
                     <div>
-                        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Pengaturan Sistem</h2>
-                        <p class="text-xs sm:text-sm text-slate-500">Konfigurasi profil usaha, kategori transaksi, dan cadangan data</p>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Pengaturan & Manajemen Akun</h2>
+                        <p class="text-xs sm:text-sm text-slate-500">Kelola profil toko, tambah akun staf kasir agar bisa login dari HP/PC, dan atur kategori</p>
                     </div>
 
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                        <!-- Business & Cashier Profile -->
-                        <div class="bg-white rounded-2xl p-6 border border-purple-100/80 shadow-sm space-y-4">
-                            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
-                                <i data-lucide="store" class="w-5 h-5 text-pink-600"></i>
-                                <span>Profil Usaha & Kasir</span>
-                            </h3>
-                            <form id="form-business-settings" class="space-y-4">
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-600 mb-1.5">Nama Usaha / Toko</label>
-                                    <input type="text" id="set-business-name" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-pink-500">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-600 mb-1.5">Nama Petugas Kasir Aktif</label>
-                                    <input type="text" id="set-cashier-name" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-pink-500">
-                                </div>
-                                <div class="grid grid-cols-2 gap-3">
-                                    <div>
-                                        <label class="block text-xs font-bold text-slate-600 mb-1.5">Mata Uang</label>
-                                        <input type="text" value="IDR (Rupiah)" disabled class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-slate-500">
-                                    </div>
-                                    <div>
-                                        <label class="block text-xs font-bold text-slate-600 mb-1.5">PIN Kunci Shift</label>
-                                        <input type="text" id="set-cashier-pin" maxlength="6" placeholder="1234" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-pink-500">
-                                    </div>
-                                </div>
-                                <button type="submit" class="w-full py-3 rounded-xl bg-brand-gradient bg-brand-gradient-hover text-white font-bold text-sm transition shadow-sm">
-                                    Simpan Pengaturan Profil
+                    <!-- MANAJEMEN AKUN KASIR (MULTI-USER) -->
+                    <div class="bg-white rounded-2xl p-6 border border-purple-100/80 shadow-sm space-y-5">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                            <div>
+                                <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                                    <i data-lucide="users" class="w-5 h-5 text-pink-600"></i>
+                                    <span>Manajemen Akun Terdaftar (Owner & Kasir)</span>
+                                </h3>
+                                <p class="text-xs text-slate-500 mt-0.5">Semua akun di bawah ini terhubung ke toko yang sama dan tersinkronisasi real-time di HP & PC.</p>
+                            </div>
+                        </div>
+
+                        <!-- Form Tambah Akun Kasir Baru (Hanya tampil jika role == owner) -->
+                        <div id="add-staff-box" class="bg-brand-soft p-4 rounded-xl border border-pink-200/70">
+                            <p class="text-xs font-extrabold uppercase tracking-wider text-purple-800 mb-3">+ Daftarkan Akun Kasir / Admin Baru</p>
+                            <form id="form-add-staff" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                                <input type="text" id="staff-name" required placeholder="Nama Kasir" class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium">
+                                <input type="email" id="staff-email" required placeholder="Email Login Kasir" class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium">
+                                <input type="password" id="staff-password" required minlength="6" placeholder="Password (min. 6)" class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium">
+                                <select id="staff-role" class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold">
+                                    <option value="kasir">Role: Kasir</option>
+                                    <option value="owner">Role: Admin / Owner</option>
+                                </select>
+                                <button type="submit" id="btn-add-staff" class="py-2.5 px-4 rounded-xl bg-brand-gradient bg-brand-gradient-hover text-white text-xs font-bold shadow-sm transition">
+                                    Daftarkan Akun
                                 </button>
                             </form>
                         </div>
 
-                        <!-- Data & Account Management -->
+                        <!-- Tabel Daftar Akun Terdaftar -->
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-purple-50/50 border-b border-purple-100/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                        <th class="py-3 px-4">Nama Petugas</th>
+                                        <th class="py-3 px-4">Email Login</th>
+                                        <th class="py-3 px-4">Hak Akses</th>
+                                        <th class="py-3 px-4">Status</th>
+                                        <th class="py-3 px-4 text-center">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="registered-users-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="bg-white rounded-2xl p-6 border border-purple-100/80 shadow-sm space-y-4">
+                            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                                <i data-lucide="store" class="w-5 h-5 text-pink-600"></i>
+                                <span>Profil Usaha & Akun Saya</span>
+                            </h3>
+                            <form id="form-business-settings" class="space-y-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1.5">Nama Usaha / Toko</label>
+                                    <input type="text" id="set-business-name" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1.5">Nama Tampilan Anda</label>
+                                    <input type="text" id="set-cashier-name" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold">
+                                </div>
+                                <button type="submit" class="w-full py-3 rounded-xl bg-brand-gradient bg-brand-gradient-hover text-white font-bold text-sm transition shadow-sm">
+                                    Simpan Perubahan Profil
+                                </button>
+                            </form>
+                        </div>
+
                         <div class="bg-white rounded-2xl p-6 border border-purple-100/80 shadow-sm flex flex-col justify-between space-y-5">
                             <div class="space-y-4">
                                 <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
                                     <i data-lucide="database" class="w-5 h-5 text-purple-600"></i>
-                                    <span>Backup, Restore & Akun</span>
+                                    <span>Backup Data & Sesi Login</span>
                                 </h3>
                                 <p class="text-xs text-slate-500 leading-relaxed">
-                                    Data tersimpan otomatis di browser perangkat ini. Gunakan fitur Backup & Restore JSON jika ingin memindahkan data ke perangkat lain setelah deploy di Vercel.
+                                    Seluruh transaksi otomatis tersimpan di Firebase Cloud. Anda tetap dapat mengunduh salinan file JSON untuk arsip offline.
                                 </p>
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                                    <button onclick="downloadBackupJSON()" class="py-2.5 px-4 rounded-xl border border-purple-200 bg-purple-50/50 hover:bg-purple-100/70 text-xs font-bold text-purple-800 flex items-center justify-center gap-2 transition">
-                                        <i data-lucide="download" class="w-4 h-4"></i>
-                                        <span>Backup Data (JSON)</span>
-                                    </button>
-                                    <label class="cursor-pointer py-2.5 px-4 rounded-xl border border-amber-200 bg-amber-50/60 hover:bg-amber-100/70 text-xs font-bold text-amber-800 flex items-center justify-center gap-2 transition">
-                                        <i data-lucide="upload" class="w-4 h-4"></i>
-                                        <span>Restore Data (JSON)</span>
-                                        <input type="file" id="restore-json-input" accept=".json" class="hidden" onchange="handleRestoreJSON(event)">
-                                    </label>
-                                </div>
-                                <button onclick="lockCashierSession()" class="w-full py-2.5 px-4 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-800 flex items-center justify-center gap-2 transition">
-                                    <i data-lucide="user-check" class="w-4 h-4 text-pink-600"></i>
-                                    <span>Ganti / Kunci Akun Kasir</span>
+                                <button onclick="downloadBackupJSON()" class="w-full py-2.5 px-4 rounded-xl border border-purple-200 bg-purple-50/50 hover:bg-purple-100/70 text-xs font-bold text-purple-800 flex items-center justify-center gap-2 transition">
+                                    <i data-lucide="download" class="w-4 h-4"></i>
+                                    <span>Download Backup JSON</span>
                                 </button>
                             </div>
 
                             <div class="pt-4 border-t border-slate-100">
-                                <button onclick="confirmResetDemoData()" class="w-full py-2.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold flex items-center justify-center gap-2 transition">
-                                    <i data-lucide="refresh-ccw" class="w-4 h-4"></i>
-                                    <span>Reset ke Data Demo Awal</span>
+                                <button onclick="logoutUser()" class="w-full py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center justify-center gap-2 transition shadow-sm">
+                                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                                    <span>Keluar dari Akun Ini (Logout)</span>
                                 </button>
                             </div>
                         </div>
@@ -752,38 +732,22 @@
 
                     <!-- Category Management -->
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                        <!-- Income Categories -->
                         <div class="bg-white rounded-2xl p-6 border border-purple-100/80 shadow-sm">
-                            <div class="flex items-center justify-between mb-4">
-                                <div>
-                                    <h3 class="text-base font-bold text-emerald-700">Kategori Uang Masuk</h3>
-                                    <p class="text-xs text-slate-500">Kategori sumber pemasukan kas</p>
-                                </div>
-                            </div>
+                            <h3 class="text-base font-bold text-emerald-700 mb-3">Kategori Uang Masuk</h3>
                             <form onsubmit="addCategory(event, 'IN')" class="flex gap-2 mb-4">
-                                <input type="text" id="new-cat-in" required placeholder="Tambah kategori masuk..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
-                                <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Tambah</button>
+                                <input type="text" id="new-cat-in" required placeholder="Tambah kategori masuk..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                                <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Tambah</button>
                             </form>
-                            <div id="list-cat-in" class="space-y-2 max-h-64 overflow-y-auto pr-1">
-                                <!-- Dynamic -->
-                            </div>
+                            <div id="list-cat-in" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
                         </div>
 
-                        <!-- Expense Categories -->
                         <div class="bg-white rounded-2xl p-6 border border-purple-100/80 shadow-sm">
-                            <div class="flex items-center justify-between mb-4">
-                                <div>
-                                    <h3 class="text-base font-bold text-rose-700">Kategori Uang Keluar</h3>
-                                    <p class="text-xs text-slate-500">Kategori pos pengeluaran kas</p>
-                                </div>
-                            </div>
+                            <h3 class="text-base font-bold text-rose-700 mb-3">Kategori Uang Keluar</h3>
                             <form onsubmit="addCategory(event, 'OUT')" class="flex gap-2 mb-4">
-                                <input type="text" id="new-cat-out" required placeholder="Tambah kategori keluar..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-rose-600">
-                                <button type="submit" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">Tambah</button>
+                                <input type="text" id="new-cat-out" required placeholder="Tambah kategori keluar..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                                <button type="submit" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Tambah</button>
                             </form>
-                            <div id="list-cat-out" class="space-y-2 max-h-64 overflow-y-auto pr-1">
-                                <!-- Dynamic -->
-                            </div>
+                            <div id="list-cat-out" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
                         </div>
                     </div>
                 </section>
@@ -812,7 +776,7 @@
         </button>
         <button onclick="switchPage('settings')" data-mobile-nav="settings" class="mobile-nav-btn flex flex-col items-center justify-center w-full h-full text-slate-400 text-[11px] font-medium gap-1">
             <i data-lucide="settings" class="w-5 h-5"></i>
-            <span>Atur</span>
+            <span>Akun</span>
         </button>
     </nav>
 
@@ -829,7 +793,6 @@
             <form id="transaction-form" class="p-6 space-y-4">
                 <input type="hidden" id="tx-id">
 
-                <!-- Transaction Type Toggle -->
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Jenis Transaksi</label>
                     <div class="grid grid-cols-2 gap-3">
@@ -844,7 +807,6 @@
                     </div>
                 </div>
 
-                <!-- Nominal Rupiah -->
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Nominal (Rupiah) *</label>
                     <div class="relative">
@@ -853,13 +815,10 @@
                     </div>
                 </div>
 
-                <!-- Category & Payment Method -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Kategori *</label>
-                        <select id="tx-category" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-pink-500">
-                            <!-- Dynamic based on IN/OUT -->
-                        </select>
+                        <select id="tx-category" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-800 bg-white"></select>
                     </div>
                     <div>
                         <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Metode Pembayaran *</label>
@@ -880,13 +839,11 @@
                     </div>
                 </div>
 
-                <!-- Description -->
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Keterangan Transaksi *</label>
-                    <input type="text" id="tx-description" required placeholder="Contoh: Penjualan produk paket A / Beli kertas A4" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-pink-500">
+                    <input type="text" id="tx-description" required placeholder="Contoh: Penjualan produk paket A" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-medium">
                 </div>
 
-                <!-- Date, Time, Cashier -->
                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
                     <div>
                         <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Tanggal *</label>
@@ -898,11 +855,10 @@
                     </div>
                     <div class="col-span-2 sm:col-span-1">
                         <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Petugas Kasir</label>
-                        <input type="text" id="tx-cashier" placeholder="Nama kasir" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-800">
+                        <input type="text" id="tx-cashier" readonly class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
                     </div>
                 </div>
 
-                <!-- Submit Buttons -->
                 <div class="pt-3 flex items-center justify-end gap-3 border-t border-slate-100">
                     <button type="button" onclick="closeTransactionModal()" class="px-5 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition">Batal</button>
                     <button type="submit" id="btn-save-tx" class="px-6 py-2.5 rounded-xl text-sm font-bold bg-brand-gradient bg-brand-gradient-hover text-white shadow-md shadow-pink-500/20 transition flex items-center gap-2">
@@ -920,8 +876,8 @@
             <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-4">
                 <i data-lucide="alert-triangle" class="w-6 h-6"></i>
             </div>
-            <h3 id="confirm-title" class="text-lg font-extrabold text-slate-900 mb-1">Konfirmasi Hapus</h3>
-            <p id="confirm-message" class="text-sm text-slate-500 mb-6">Apakah Anda yakin ingin menghapus data ini? Saldo akan dihitung ulang otomatis.</p>
+            <h3 id="confirm-title" class="text-lg font-extrabold text-slate-900 mb-1">Konfirmasi</h3>
+            <p id="confirm-message" class="text-sm text-slate-500 mb-6">Lanjutkan tindakan ini?</p>
             <div class="grid grid-cols-2 gap-3">
                 <button onclick="closeConfirmModal()" class="py-2.5 px-4 rounded-xl border border-slate-200 text-sm font-bold text-slate-700 hover:bg-slate-50 transition">Batal</button>
                 <button id="confirm-yes-btn" class="py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold transition">Ya, Lanjutkan</button>
@@ -929,96 +885,325 @@
         </div>
     </div>
 
-    <!-- ==================== APPLICATION LOGIC & STORAGE ==================== -->
+    <!-- ==================== FIREBASE REAL-TIME SYNC & MULTI-USER AUTH ==================== -->
     <script type="module">
-        // Optional Firebase Firestore integration if environment config exists, with seamless LocalStorage persistence
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import {
+            getAuth,
+            onAuthStateChanged,
+            signInWithEmailAndPassword,
+            createUserWithEmailAndPassword,
+            signOut
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            getDoc,
+            setDoc,
+            updateDoc,
+            onSnapshot,
+            collection,
+            query,
+            where
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        window.cloudSync = {
-            enabled: false,
-            db: null,
-            userId: null,
-            appId: typeof __app_id !== 'undefined' ? __app_id : 'kasir-flow-app',
-            async init() {
-                try {
-                    if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-                        const firebaseConfig = JSON.parse(__firebase_config);
-                        const app = initializeApp(firebaseConfig);
-                        const auth = getAuth(app);
-                        this.db = getFirestore(app);
+        // Konfigurasi Firebase Project: kasirin-brey
+        const firebaseConfig = {
+            apiKey: "AIzaSyAPf7BRuQzlcuVQVgtEMv2I5dR-7caJAc4",
+            authDomain: "kasirin-brey.firebaseapp.com",
+            projectId: "kasirin-brey",
+            storageBucket: "kasirin-brey.firebasestorage.app",
+            messagingSenderId: "291758114936",
+            appId: "1:291758114936:web:74e924b1c8cc50b089058d",
+            measurementId: "G-4EZ2PHXKYN"
+        };
 
-                        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                            await signInWithCustomToken(auth, __initial_auth_token);
-                        } else {
-                            await signInAnonymously(auth);
-                        }
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
 
-                        if (auth.currentUser) {
-                            this.userId = auth.currentUser.uid;
-                            this.enabled = true;
-                            const badge = document.getElementById('sync-badge-desktop');
-                            if (badge) {
-                                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Cloud Aktif`;
-                            }
-                            await this.pullFromCloud();
-                        }
-                    }
-                } catch (err) {
-                    console.warn("Berjalan dalam mode penyimpanan lokal penuh:", err);
-                }
+        // Secondary Firebase App instance agar Owner bisa membuat akun kasir baru tanpa ter-logout sendiri
+        const secondaryApp = initializeApp(firebaseConfig, "SecondaryStaffCreator");
+        const secondaryAuth = getAuth(secondaryApp);
+
+        let unsubscribeStoreListener = null;
+        let unsubscribeUsersListener = null;
+
+        window.currentUserProfile = null;
+        window.registeredStoreUsers = [];
+
+        window.appState = {
+            settings: {
+                businessName: 'Kasirin Brey',
+                currency: 'IDR',
+                initialBalance: 0
             },
-            async pullFromCloud() {
-                if (!this.enabled || !this.userId) return;
-                try {
-                    const docRef = doc(this.db, 'artifacts', this.appId, 'users', this.userId, 'kasir_flow_store', 'main_state');
-                    const snap = await getDoc(docRef);
-                    if (snap.exists() && snap.data().payload) {
-                        const cloudData = JSON.parse(snap.data().payload);
-                        if (cloudData && cloudData.transactions) {
-                            window.appState = cloudData;
-                            localStorage.setItem('kasir_flow_data_v1', JSON.stringify(window.appState));
-                            window.refreshAllUI();
-                        }
-                    } else {
-                        await this.pushToCloud();
-                    }
-                } catch (e) {
-                    console.warn("Gagal sinkronisasi awal dari cloud:", e);
-                }
+            categories: {
+                IN: ['Penjualan', 'Pembayaran Pelanggan', 'Pelunasan', 'Pendapatan Lainnya'],
+                OUT: ['Pembelian Bahan', 'Operasional', 'Transportasi', 'Konsumsi', 'Gaji', 'Pengeluaran Lainnya']
             },
-            async pushToCloud() {
-                if (!this.enabled || !this.userId) return;
-                try {
-                    const docRef = doc(this.db, 'artifacts', this.appId, 'users', this.userId, 'kasir_flow_store', 'main_state');
-                    await setDoc(docRef, {
-                        payload: JSON.stringify(window.appState),
-                        updatedAt: new Date().toISOString()
-                    });
-                } catch (e) {
-                    console.warn("Gagal menyimpan ke cloud:", e);
-                }
+            transactions: [],
+            balanceLogs: []
+        };
+
+        // Fungsi menyimpan state toko ke Cloud Firestore (Otomatis sinkron ke semua HP & PC)
+        window.saveStateToCloud = async function() {
+            if (!window.currentUserProfile || !window.currentUserProfile.storeId) return;
+            try {
+                const storeRef = doc(db, 'stores', window.currentUserProfile.storeId);
+                await setDoc(storeRef, {
+                    settings: window.appState.settings,
+                    categories: window.appState.categories,
+                    transactions: window.appState.transactions,
+                    balanceLogs: window.appState.balanceLogs,
+                    updatedAt: new Date().toISOString()
+                }, { merge: true });
+            } catch (err) {
+                console.error("Gagal sinkronisasi ke cloud:", err);
+                showToast("Gagal menyinkronkan data ke server!", "error");
             }
         };
 
-        // Initialize cloud sync in background after DOM ready
-        window.addEventListener('DOMContentLoaded', () => {
-            window.cloudSync.init();
+        // Monitor Status Login / Logout secara teratur
+        onAuthStateChanged(auth, async (user) => {
+            const loader = document.getElementById('app-loader');
+            const authScreen = document.getElementById('auth-screen');
+
+            if (unsubscribeStoreListener) { unsubscribeStoreListener(); unsubscribeStoreListener = null; }
+            if (unsubscribeUsersListener) { unsubscribeUsersListener(); unsubscribeUsersListener = null; }
+
+            if (!user) {
+                window.currentUserProfile = null;
+                loader.classList.add('hidden');
+                authScreen.classList.remove('hidden');
+                return;
+            }
+
+            try {
+                // Ambil profil user dari koleksi 'users'
+                const userRef = doc(db, 'users', user.uid);
+                const userSnap = await getDoc(userRef);
+
+                if (!userSnap.exists()) {
+                    await signOut(auth);
+                    showToast("Akun tidak terdaftar di sistem toko!", "error");
+                    return;
+                }
+
+                const profile = { uid: user.uid, ...userSnap.data() };
+                if (profile.status === 'disabled') {
+                    await signOut(auth);
+                    showToast("Akun Anda telah dinonaktifkan oleh Owner.", "error");
+                    return;
+                }
+
+                window.currentUserProfile = profile;
+                authScreen.classList.add('hidden');
+
+                // Listener Real-Time Data Toko (HP <-> PC otomatis terupdate!)
+                const storeRef = doc(db, 'stores', profile.storeId);
+                unsubscribeStoreListener = onSnapshot(storeRef, (docSnap) => {
+                    if (docSnap.exists()) {
+                        const data = docSnap.data();
+                        window.appState.settings = data.settings || window.appState.settings;
+                        window.appState.categories = data.categories || window.appState.categories;
+                        window.appState.transactions = data.transactions || [];
+                        window.appState.balanceLogs = data.balanceLogs || [];
+                        window.refreshAllUI();
+                    }
+                    loader.classList.add('hidden');
+                });
+
+                // Listener Real-Time Daftar Akun Terdaftar di Toko Ini
+                const usersQuery = query(collection(db, 'users'), where('storeId', '==', profile.storeId));
+                unsubscribeUsersListener = onSnapshot(usersQuery, (snapshot) => {
+                    window.registeredStoreUsers = [];
+                    snapshot.forEach(d => {
+                        window.registeredStoreUsers.push({ uid: d.id, ...d.data() });
+                    });
+                    if (typeof renderRegisteredUsersTable === 'function') {
+                        renderRegisteredUsersTable();
+                    }
+                });
+
+            } catch (error) {
+                console.error("Error memuat sesi:", error);
+                loader.classList.add('hidden');
+                showToast("Terjadi kesalahan saat memuat data akun.", "error");
+            }
         });
+
+        // Handler Login
+        document.getElementById('form-login').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btn-submit-login');
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
+
+            btn.disabled = true;
+            btn.innerHTML = `<span>Memverifikasi...</span>`;
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+                showToast("Login berhasil! Menyinkronkan data...");
+            } catch (err) {
+                showToast("Email atau password salah!", "error");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i data-lucide="log-in" class="w-4 h-4"></i><span>Masuk ke Aplikasi</span>`;
+                lucide.createIcons();
+            }
+        });
+
+        // Handler Register Toko Baru (Owner)
+        document.getElementById('form-register').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btn-submit-register');
+            const storeName = document.getElementById('reg-store-name').value.trim();
+            const userName = document.getElementById('reg-user-name').value.trim();
+            const email = document.getElementById('reg-email').value.trim();
+            const password = document.getElementById('reg-password').value;
+
+            btn.disabled = true;
+            btn.innerHTML = `<span>Membuat Toko...</span>`;
+            try {
+                const cred = await createUserWithEmailAndPassword(auth, email, password);
+                const storeId = `STORE-${cred.user.uid.slice(0, 8).toUpperCase()}`;
+
+                // Buat dokumen toko
+                await setDoc(doc(db, 'stores', storeId), {
+                    settings: {
+                        businessName: storeName,
+                        currency: 'IDR',
+                        initialBalance: 0
+                    },
+                    categories: {
+                        IN: ['Penjualan', 'Pembayaran Pelanggan', 'Pelunasan', 'Pendapatan Lainnya'],
+                        OUT: ['Pembelian Bahan', 'Operasional', 'Transportasi', 'Konsumsi', 'Gaji', 'Pengeluaran Lainnya']
+                    },
+                    transactions: [],
+                    balanceLogs: [],
+                    ownerUid: cred.user.uid,
+                    createdAt: new Date().toISOString()
+                });
+
+                // Buat profil user owner
+                await setDoc(doc(db, 'users', cred.user.uid), {
+                    name: userName,
+                    email: email,
+                    role: 'owner',
+                    storeId: storeId,
+                    status: 'active',
+                    createdAt: new Date().toISOString()
+                });
+
+                showToast(`Toko "${storeName}" berhasil dibuat!`);
+            } catch (err) {
+                let msg = "Gagal mendaftar akun.";
+                if (err.code === 'auth/email-already-in-use') msg = "Email sudah terdaftar! Silakan Login.";
+                showToast(msg, "error");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i data-lucide="user-plus" class="w-4 h-4"></i><span>Buat Akun & Toko</span>`;
+                lucide.createIcons();
+            }
+        });
+
+        // Handler Tambah Akun Kasir Baru oleh Owner
+        document.getElementById('form-add-staff').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!window.currentUserProfile || window.currentUserProfile.role !== 'owner') {
+                showToast("Hanya Owner/Admin yang dapat menambah akun!", "error");
+                return;
+            }
+
+            const btn = document.getElementById('btn-add-staff');
+            const name = document.getElementById('staff-name').value.trim();
+            const email = document.getElementById('staff-email').value.trim();
+            const password = document.getElementById('staff-password').value;
+            const role = document.getElementById('staff-role').value;
+
+            btn.disabled = true;
+            btn.textContent = "Mendaftarkan...";
+            try {
+                // Gunakan secondaryAuth agar akun Owner saat ini tidak ter-logout
+                const staffCred = await createUserWithEmailAndPassword(secondaryAuth, email, password);
+                await setDoc(doc(db, 'users', staffCred.user.uid), {
+                    name: name,
+                    email: email,
+                    role: role,
+                    storeId: window.currentUserProfile.storeId,
+                    status: 'active',
+                    createdAt: new Date().toISOString()
+                });
+                await signOut(secondaryAuth);
+
+                document.getElementById('form-add-staff').reset();
+                showToast(`Akun ${name} berhasil didaftarkan! Sekarang bisa login dari HP/PC.`);
+            } catch (err) {
+                let msg = "Gagal mendaftarkan akun baru.";
+                if (err.code === 'auth/email-already-in-use') msg = "Email tersebut sudah digunakan akun lain.";
+                showToast(msg, "error");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Daftarkan Akun";
+            }
+        });
+
+        // Ubah Role atau Status Akun Terdaftar
+        window.toggleUserStatus = async function(targetUid, currentStatus) {
+            if (targetUid === window.currentUserProfile.uid) {
+                showToast("Anda tidak dapat menonaktifkan akun sendiri!", "error");
+                return;
+            }
+            const newStatus = currentStatus === 'active' ? 'disabled' : 'active';
+            await updateDoc(doc(db, 'users', targetUid), { status: newStatus });
+            showToast(`Status akun berhasil diubah menjadi ${newStatus === 'active' ? 'Aktif' : 'Nonaktif'}.`);
+        };
+
+        window.updateOwnProfileName = async function(newName) {
+            if (!window.currentUserProfile) return;
+            await updateDoc(doc(db, 'users', window.currentUserProfile.uid), { name: newName });
+            window.currentUserProfile.name = newName;
+        };
+
+        // Logout Teratur
+        window.logoutUser = function() {
+            openConfirmModal(
+                'Keluar dari Akun?',
+                'Sesi Anda di perangkat ini akan diakhiri. Anda harus login kembali untuk mengakses data kas.',
+                async () => {
+                    await signOut(auth);
+                    showToast('Anda telah berhasil logout.');
+                }
+            );
+        };
     </script>
 
+    <!-- ==================== UI & BUSINESS LOGIC ==================== -->
     <script>
-        // ==================== STATE & DEFAULT SEED DATA ====================
-        const STORAGE_KEY = 'kasir_flow_data_v1';
+        function switchAuthTab(tab) {
+            const loginForm = document.getElementById('form-login');
+            const regForm = document.getElementById('form-register');
+            const btnLogin = document.getElementById('tab-btn-login');
+            const btnReg = document.getElementById('tab-btn-register');
+
+            if (tab === 'login') {
+                loginForm.classList.remove('hidden');
+                regForm.classList.add('hidden');
+                btnLogin.className = 'py-2 rounded-lg text-xs font-bold bg-brand-gradient text-white shadow-xs transition';
+                btnReg.className = 'py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-purple-800 transition';
+            } else {
+                regForm.classList.remove('hidden');
+                loginForm.classList.add('hidden');
+                btnReg.className = 'py-2 rounded-lg text-xs font-bold bg-brand-gradient text-white shadow-xs transition';
+                btnLogin.className = 'py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-purple-800 transition';
+            }
+        }
 
         function getTodayStr(offsetDays = 0) {
             const d = new Date();
             d.setDate(d.getDate() + offsetDays);
-            const year = d.getFullYear();
-            const month = String(d.getMonth() + 1).padStart(2, '0');
-            const day = String(d.getDate()).padStart(2, '0');
-            return `${year}-${month}-${day}`;
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         }
 
         function getCurrentTimeStr() {
@@ -1030,178 +1215,18 @@
             return `${prefix}-${Date.now()}-${Math.random().toString(36).substring(2, 7).toUpperCase()}`;
         }
 
-        function createDefaultSeedData() {
-            const today = getTodayStr(0);
-            const yesterday = getTodayStr(-1);
-            const twoDaysAgo = getTodayStr(-2);
-            const threeDaysAgo = getTodayStr(-3);
-
-            return {
-                settings: {
-                    businessName: 'Toko Maju Jaya',
-                    cashierName: 'Rina Sari',
-                    pin: '1234',
-                    currency: 'IDR',
-                    initialBalance: 2500000
-                },
-                categories: {
-                    IN: ['Penjualan', 'Pembayaran Pelanggan', 'Pelunasan', 'Pendapatan Lainnya'],
-                    OUT: ['Pembelian Bahan', 'Operasional', 'Transportasi', 'Konsumsi', 'Gaji', 'Perawatan Mesin', 'Pengeluaran Lainnya']
-                },
-                transactions: [
-                    {
-                        id: generateId('TX'),
-                        type: 'IN',
-                        date: today,
-                        time: '08:45',
-                        category: 'Penjualan',
-                        description: 'Penjualan paket produk harian #001',
-                        amount: 450000,
-                        method: 'Cash',
-                        cashier: 'Rina Sari'
-                    },
-                    {
-                        id: generateId('TX'),
-                        type: 'IN',
-                        date: today,
-                        time: '09:30',
-                        category: 'Pembayaran Pelanggan',
-                        description: 'Pembayaran pesanan PT Nusantara',
-                        amount: 1250000,
-                        method: 'Transfer',
-                        cashier: 'Rina Sari'
-                    },
-                    {
-                        id: generateId('TX'),
-                        type: 'OUT',
-                        date: today,
-                        time: '10:15',
-                        category: 'Pembelian Bahan',
-                        description: 'Restok bahan baku & kemasan',
-                        amount: 320000,
-                        method: 'Cash',
-                        cashier: 'Rina Sari'
-                    },
-                    {
-                        id: generateId('TX'),
-                        type: 'IN',
-                        date: today,
-                        time: '11:20',
-                        category: 'Penjualan',
-                        description: 'Transaksi pelanggan retail QRIS',
-                        amount: 185000,
-                        method: 'QRIS',
-                        cashier: 'Rina Sari'
-                    },
-                    {
-                        id: generateId('TX'),
-                        type: 'OUT',
-                        date: yesterday,
-                        time: '16:10',
-                        category: 'Operasional',
-                        description: 'Token listrik & internet toko',
-                        amount: 250000,
-                        method: 'Transfer',
-                        cashier: 'Budi Santoso'
-                    },
-                    {
-                        id: generateId('TX'),
-                        type: 'IN',
-                        date: yesterday,
-                        time: '14:00',
-                        category: 'Pelunasan',
-                        description: 'Pelunasan invoice pelanggan CV Berkah',
-                        amount: 950000,
-                        method: 'Transfer',
-                        cashier: 'Budi Santoso'
-                    },
-                    {
-                        id: generateId('TX'),
-                        type: 'OUT',
-                        date: twoDaysAgo,
-                        time: '12:30',
-                        category: 'Konsumsi',
-                        description: 'Makan siang & air galon karyawan',
-                        amount: 85000,
-                        method: 'Cash',
-                        cashier: 'Rina Sari'
-                    },
-                    {
-                        id: generateId('TX'),
-                        type: 'IN',
-                        date: threeDaysAgo,
-                        time: '15:40',
-                        category: 'Penjualan',
-                        description: 'Penjualan grosir akhir pekan',
-                        amount: 1600000,
-                        method: 'Cash',
-                        cashier: 'Rina Sari'
-                    }
-                ],
-                balanceLogs: [
-                    {
-                        id: generateId('BAL'),
-                        timestamp: `${threeDaysAgo} 08:00`,
-                        type: 'Saldo Awal',
-                        note: 'Inisialisasi saldo awal kas toko',
-                        cashier: 'Rina Sari',
-                        diff: 2500000
-                    }
-                ]
-            };
-        }
-
-        // Load state from LocalStorage
-        function loadState() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (parsed && parsed.settings && Array.isArray(parsed.transactions)) {
-                        return parsed;
-                    }
-                }
-            } catch (e) {
-                console.error("Gagal membaca penyimpanan lokal:", e);
-            }
-            const seed = createDefaultSeedData();
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
-            return seed;
-        }
-
-        window.appState = loadState();
-
-        function saveState() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(window.appState));
-                if (window.cloudSync && window.cloudSync.enabled) {
-                    window.cloudSync.pushToCloud();
-                }
-            } catch (e) {
-                showToast('Gagal menyimpan data ke penyimpanan!', 'error');
-            }
-        }
-
-        // ==================== FORMATTING UTILITIES ====================
         function formatRupiah(num) {
             const val = Number(num) || 0;
-            const prefix = val < 0 ? '-Rp ' : 'Rp ';
-            return prefix + Math.abs(val).toLocaleString('id-ID');
+            return (val < 0 ? '-Rp ' : 'Rp ') + Math.abs(val).toLocaleString('id-ID');
         }
 
         function parseRupiahInput(str) {
-            if (!str) return 0;
-            const cleaned = String(str).replace(/[^0-9]/g, '');
-            return parseInt(cleaned, 10) || 0;
+            return parseInt(String(str || '').replace(/[^0-9]/g, ''), 10) || 0;
         }
 
         function formatInputThousands(el) {
             const raw = el.value.replace(/[^0-9]/g, '');
-            if (!raw) {
-                el.value = '';
-                return;
-            }
-            el.value = parseInt(raw, 10).toLocaleString('id-ID');
+            el.value = raw ? parseInt(raw, 10).toLocaleString('id-ID') : '';
         }
 
         function formatIndoDate(dateStr) {
@@ -1214,59 +1239,37 @@
 
         function escapeHTML(str) {
             if (!str) return '';
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         }
 
-        // ==================== TOAST NOTIFICATION ====================
         function showToast(message, type = 'success') {
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
             const isSuccess = type === 'success';
-            const bgClass = isSuccess ? 'bg-slate-900 text-white border-slate-800' : 'bg-rose-600 text-white border-rose-700';
-            const iconName = isSuccess ? 'check-circle-2' : 'alert-circle';
-            const iconColor = isSuccess ? 'text-emerald-400' : 'text-white';
-
-            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-xl shadow-xl border ${bgClass} transform transition-all duration-300 translate-y-0 opacity-100`;
-            toast.innerHTML = `
-                <i data-lucide="${iconName}" class="w-5 h-5 ${iconColor} shrink-0"></i>
-                <p class="text-xs sm:text-sm font-semibold">${escapeHTML(message)}</p>
-            `;
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-xl shadow-xl border ${isSuccess ? 'bg-slate-900 text-white border-slate-800' : 'bg-rose-600 text-white border-rose-700'} transition-all duration-300`;
+            toast.innerHTML = `<i data-lucide="${isSuccess ? 'check-circle-2' : 'alert-circle'}" class="w-5 h-5 ${isSuccess ? 'text-emerald-400' : 'text-white'} shrink-0"></i><p class="text-xs sm:text-sm font-semibold">${escapeHTML(message)}</p>`;
             container.appendChild(toast);
             lucide.createIcons({ nodes: [toast] });
-
-            setTimeout(() => {
-                toast.classList.add('opacity-0', '-translate-y-2');
-                setTimeout(() => toast.remove(), 300);
-            }, 3000);
+            setTimeout(() => { toast.classList.add('opacity-0'); setTimeout(() => toast.remove(), 300); }, 3000);
         }
 
-        // ==================== CORE BALANCE CALCULATION ====================
         function calculateTotals(txList = window.appState.transactions) {
-            let totalIn = 0;
-            let totalOut = 0;
+            let totalIn = 0, totalOut = 0;
             txList.forEach(tx => {
                 if (tx.type === 'IN') totalIn += Number(tx.amount) || 0;
                 else if (tx.type === 'OUT') totalOut += Number(tx.amount) || 0;
             });
             const initial = Number(window.appState.settings.initialBalance) || 0;
-            const currentBalance = initial + totalIn - totalOut;
-            return { initial, totalIn, totalOut, currentBalance };
+            return { initial, totalIn, totalOut, currentBalance: initial + totalIn - totalOut };
         }
 
-        // ==================== NAVIGATION & PAGE ROUTING ====================
         let currentPage = 'dashboard';
-
         function switchPage(pageName) {
             currentPage = pageName;
             document.querySelectorAll('.page-section').forEach(sec => sec.classList.add('hidden'));
             const target = document.getElementById(`page-${pageName}`);
             if (target) target.classList.remove('hidden');
 
-                    // Desktop nav styling
             document.querySelectorAll('.nav-btn').forEach(btn => {
                 if (btn.dataset.nav === pageName) {
                     btn.classList.add('tab-active');
@@ -1277,33 +1280,25 @@
                 }
             });
 
-            // Mobile nav styling
             document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
-                if (btn.dataset.mobileNav === pageName) {
-                    btn.classList.add('mobile-nav-active');
-                    btn.classList.remove('text-slate-400');
-                } else {
-                    btn.classList.remove('mobile-nav-active');
-                    btn.classList.add('text-slate-400');
-                }
+                btn.classList.toggle('mobile-nav-active', btn.dataset.mobileNav === pageName);
+                btn.classList.toggle('text-slate-400', btn.dataset.mobileNav !== pageName);
             });
 
             window.scrollTo({ top: 0, behavior: 'smooth' });
             refreshAllUI();
         }
 
-        // ==================== 1. DASHBOARD RENDERING & CHART ====================
+        // ==================== CHART & DASHBOARD ====================
         let cashflowChartInstance = null;
         let currentChartPeriod = 'daily';
 
         function setChartPeriod(period) {
             currentChartPeriod = period;
             document.querySelectorAll('.chart-filter-btn').forEach(btn => {
-                if (btn.dataset.chartPeriod === period) {
-                    btn.className = 'chart-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-gradient text-white shadow-xs transition';
-                } else {
-                    btn.className = 'chart-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-purple-800 transition';
-                }
+                btn.className = btn.dataset.chartPeriod === period
+                    ? 'chart-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-gradient text-white shadow-xs transition'
+                    : 'chart-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-purple-800 transition';
             });
             renderChart();
         }
@@ -1311,14 +1306,10 @@
         function renderChart() {
             const ctx = document.getElementById('cashflowChart');
             if (!ctx) return;
-
             const txs = window.appState.transactions;
-            let labels = [];
-            let dataIn = [];
-            let dataOut = [];
+            let labels = [], dataIn = [], dataOut = [];
 
             if (currentChartPeriod === 'daily') {
-                // Last 7 days
                 for (let i = 6; i >= 0; i--) {
                     const dStr = getTodayStr(-i);
                     labels.push(formatIndoDate(dStr).slice(0, 6));
@@ -1327,19 +1318,15 @@
                     dataOut.push(dayTxs.filter(t => t.type === 'OUT').reduce((s, t) => s + t.amount, 0));
                 }
             } else if (currentChartPeriod === 'weekly') {
-                // Last 4 weeks
                 for (let w = 3; w >= 0; w--) {
-                    const startOffset = -(w * 7 + 6);
-                    const endOffset = -(w * 7);
-                    const startDate = getTodayStr(startOffset);
-                    const endDate = getTodayStr(endOffset);
+                    const startDate = getTodayStr(-(w * 7 + 6));
+                    const endDate = getTodayStr(-(w * 7));
                     labels.push(w === 0 ? 'Minggu Ini' : `${w} Minggu Lalu`);
                     const weekTxs = txs.filter(t => t.date >= startDate && t.date <= endDate);
                     dataIn.push(weekTxs.filter(t => t.type === 'IN').reduce((s, t) => s + t.amount, 0));
                     dataOut.push(weekTxs.filter(t => t.type === 'OUT').reduce((s, t) => s + t.amount, 0));
                 }
             } else if (currentChartPeriod === 'monthly') {
-                // Last 6 months
                 const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
                 const now = new Date();
                 for (let m = 5; m >= 0; m--) {
@@ -1351,7 +1338,6 @@
                     dataOut.push(mTxs.filter(t => t.type === 'OUT').reduce((s, t) => s + t.amount, 0));
                 }
             } else if (currentChartPeriod === 'yearly') {
-                // Last 3 years
                 const currentYear = new Date().getFullYear();
                 for (let y = currentYear - 2; y <= currentYear; y++) {
                     const yStr = String(y);
@@ -1362,80 +1348,22 @@
                 }
             }
 
-            if (cashflowChartInstance) {
-                cashflowChartInstance.destroy();
-            }
-
+            if (cashflowChartInstance) cashflowChartInstance.destroy();
             cashflowChartInstance = new Chart(ctx, {
                 type: 'bar',
                 data: {
                     labels,
                     datasets: [
-                        {
-                            label: 'Uang Masuk',
-                            data: dataIn,
-                            backgroundColor: '#10B981',
-                            borderRadius: 6,
-                            barPercentage: 0.65,
-                            categoryPercentage: 0.7
-                        },
-                        {
-                            label: 'Uang Keluar',
-                            data: dataOut,
-                            backgroundColor: '#EF4444',
-                            borderRadius: 6,
-                            barPercentage: 0.65,
-                            categoryPercentage: 0.7
-                        }
+                        { label: 'Uang Masuk', data: dataIn, backgroundColor: '#10B981', borderRadius: 6, barPercentage: 0.65 },
+                        { label: 'Uang Keluar', data: dataOut, backgroundColor: '#EF4444', borderRadius: 6, barPercentage: 0.65 }
                     ]
                 },
                 options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    interaction: {
-                        mode: 'index',
-                        intersect: false
-                    },
-                    plugins: {
-                        legend: {
-                            position: 'top',
-                            align: 'end',
-                            labels: {
-                                usePointStyle: true,
-                                pointStyle: 'circle',
-                                font: { family: "'Plus Jakarta Sans', sans-serif", size: 12, weight: '600' }
-                            }
-                        },
-                        tooltip: {
-                            backgroundColor: '#3B0764',
-                            padding: 12,
-                            cornerRadius: 10,
-                            callbacks: {
-                                label: function(context) {
-                                    return `${context.dataset.label}: ${formatRupiah(context.raw)}`;
-                                }
-                            }
-                        }
-                    },
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { position: 'top', align: 'end' } },
                     scales: {
-                        x: {
-                            grid: { display: false },
-                            ticks: { font: { family: "'Plus Jakarta Sans', sans-serif", size: 11, weight: '600' }, color: '#64748B' }
-                        },
-                        y: {
-                            beginAtZero: true,
-                            border: { display: false },
-                            grid: { color: '#F1F5F9' },
-                            ticks: {
-                                font: { family: "'Plus Jakarta Sans', sans-serif", size: 11 },
-                                color: '#64748B',
-                                callback: function(val) {
-                                    if (val >= 1000000) return 'Rp ' + (val / 1000000).toFixed(1) + 'jt';
-                                    if (val >= 1000) return 'Rp ' + (val / 1000).toFixed(0) + 'rb';
-                                    return 'Rp ' + val;
-                                }
-                            }
-                        }
+                        x: { grid: { display: false } },
+                        y: { beginAtZero: true, ticks: { callback: val => val >= 1000000 ? 'Rp ' + (val / 1000000).toFixed(1) + 'jt' : 'Rp ' + (val / 1000).toFixed(0) + 'rb' } }
                     }
                 }
             });
@@ -1445,98 +1373,60 @@
             const totals = calculateTotals();
             const today = getTodayStr(0);
             const todayTxs = window.appState.transactions.filter(t => t.date === today);
-
-            const todayInList = todayTxs.filter(t => t.type === 'IN');
-            const todayOutList = todayTxs.filter(t => t.type === 'OUT');
-
-            const todayInSum = todayInList.reduce((s, t) => s + t.amount, 0);
-            const todayOutSum = todayOutList.reduce((s, t) => s + t.amount, 0);
+            const todayInSum = todayTxs.filter(t => t.type === 'IN').reduce((s, t) => s + t.amount, 0);
+            const todayOutSum = todayTxs.filter(t => t.type === 'OUT').reduce((s, t) => s + t.amount, 0);
             const todayNet = todayInSum - todayOutSum;
 
             document.getElementById('dash-total-balance').textContent = formatRupiah(totals.currentBalance);
             document.getElementById('dash-today-in').textContent = formatRupiah(todayInSum);
-            document.getElementById('dash-today-in-count').textContent = `${todayInList.length} transaksi masuk`;
+            document.getElementById('dash-today-in-count').textContent = `${todayTxs.filter(t => t.type === 'IN').length} transaksi masuk`;
             document.getElementById('dash-today-out').textContent = formatRupiah(todayOutSum);
-            document.getElementById('dash-today-out-count').textContent = `${todayOutList.length} transaksi keluar`;
+            document.getElementById('dash-today-out-count').textContent = `${todayTxs.filter(t => t.type === 'OUT').length} transaksi keluar`;
             document.getElementById('dash-today-total-tx').textContent = `${todayTxs.length} Transaksi`;
             document.getElementById('dash-today-net').textContent = `Selisih hari ini: ${todayNet >= 0 ? '+' : ''}${formatRupiah(todayNet)}`;
 
-            // Render 8 latest transactions
-            const sorted = [...window.appState.transactions].sort((a, b) => {
-                const dtA = `${a.date} ${a.time}`;
-                const dtB = `${b.date} ${b.time}`;
-                return dtB.localeCompare(dtA);
-            }).slice(0, 8);
-
+            const sorted = [...window.appState.transactions].sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`)).slice(0, 8);
             const tbody = document.getElementById('dash-recent-tbody');
-            if (sorted.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-slate-400 text-sm">Belum ada transaksi tercatat. Klik "+ Tambah Transaksi" untuk memulai.</td></tr>`;
-            } else {
-                tbody.innerHTML = sorted.map(tx => {
+            tbody.innerHTML = sorted.length === 0
+                ? `<tr><td colspan="5" class="py-10 text-center text-slate-400 text-sm">Belum ada transaksi tercatat.</td></tr>`
+                : sorted.map(tx => {
                     const isIn = tx.type === 'IN';
-                    return `
-                        <tr class="hover:bg-slate-50/80 transition">
-                            <td class="py-3.5 px-5 whitespace-nowrap">
-                                <div class="font-semibold text-slate-900 text-xs sm:text-sm">${formatIndoDate(tx.date)}</div>
-                                <div class="text-[11px] text-slate-400">${escapeHTML(tx.time)} WIB</div>
-                            </td>
-                            <td class="py-3.5 px-5">
-                                <div class="font-semibold text-slate-800">${escapeHTML(tx.description)}</div>
-                                <div class="text-[11px] text-slate-400">Kasir: ${escapeHTML(tx.cashier || '-')}</div>
-                            </td>
-                            <td class="py-3.5 px-5 whitespace-nowrap">
-                                <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold ${isIn ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">
-                                    ${escapeHTML(tx.category)}
-                                </span>
-                            </td>
-                            <td class="py-3.5 px-5 whitespace-nowrap">
-                                <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">
-                                    ${escapeHTML(tx.method)}
-                                </span>
-                            </td>
-                            <td class="py-3.5 px-5 whitespace-nowrap text-right font-extrabold ${isIn ? 'text-emerald-600' : 'text-rose-600'}">
-                                ${isIn ? '+' : '-'} ${formatRupiah(tx.amount)}
-                            </td>
-                        </tr>
-                    `;
+                    return `<tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-3.5 px-5 whitespace-nowrap"><div class="font-semibold text-slate-900 text-xs sm:text-sm">${formatIndoDate(tx.date)}</div><div class="text-[11px] text-slate-400">${escapeHTML(tx.time)} WIB</div></td>
+                        <td class="py-3.5 px-5"><div class="font-semibold text-slate-800">${escapeHTML(tx.description)}</div><div class="text-[11px] text-slate-400">Kasir: ${escapeHTML(tx.cashier || '-')}</div></td>
+                        <td class="py-3.5 px-5 whitespace-nowrap"><span class="px-2.5 py-1 rounded-lg text-xs font-semibold ${isIn ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">${escapeHTML(tx.category)}</span></td>
+                        <td class="py-3.5 px-5 whitespace-nowrap"><span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">${escapeHTML(tx.method)}</span></td>
+                        <td class="py-3.5 px-5 whitespace-nowrap text-right font-extrabold ${isIn ? 'text-emerald-600' : 'text-rose-600'}">${isIn ? '+' : '-'} ${formatRupiah(tx.amount)}</td>
+                    </tr>`;
                 }).join('');
-            }
-
             renderChart();
         }
 
-        // ==================== 2. TRANSACTION MODAL (ADD & EDIT) ====================
+        // ==================== TRANSACTION MODAL ====================
         let selectedModalTxType = 'IN';
-        let isSubmittingTx = false;
 
         function populateCategoryDropdown(type, selectedValue = '') {
             const select = document.getElementById('tx-category');
             const list = window.appState.categories[type] || [];
             select.innerHTML = list.map(cat => `<option value="${escapeHTML(cat)}">${escapeHTML(cat)}</option>`).join('');
-            if (selectedValue && list.includes(selectedValue)) {
-                select.value = selectedValue;
-            }
+            if (selectedValue && list.includes(selectedValue)) select.value = selectedValue;
         }
 
         function selectTxType(type) {
             selectedModalTxType = type;
-            const btnIn = document.getElementById('btn-type-in');
-            const btnOut = document.getElementById('btn-type-out');
-
-            if (type === 'IN') {
-                btnIn.className = 'py-3 px-4 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-700 font-bold text-sm flex items-center justify-center gap-2 transition';
-                btnOut.className = 'py-3 px-4 rounded-xl border-2 border-slate-200 bg-white text-slate-500 hover:bg-slate-50 font-bold text-sm flex items-center justify-center gap-2 transition';
-            } else {
-                btnOut.className = 'py-3 px-4 rounded-xl border-2 border-rose-600 bg-rose-50 text-rose-700 font-bold text-sm flex items-center justify-center gap-2 transition';
-                btnIn.className = 'py-3 px-4 rounded-xl border-2 border-slate-200 bg-white text-slate-500 hover:bg-slate-50 font-bold text-sm flex items-center justify-center gap-2 transition';
-            }
+            document.getElementById('btn-type-in').className = type === 'IN'
+                ? 'py-3 px-4 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-700 font-bold text-sm flex items-center justify-center gap-2 transition'
+                : 'py-3 px-4 rounded-xl border-2 border-slate-200 bg-white text-slate-500 font-bold text-sm flex items-center justify-center gap-2 transition';
+            document.getElementById('btn-type-out').className = type === 'OUT'
+                ? 'py-3 px-4 rounded-xl border-2 border-rose-600 bg-rose-50 text-rose-700 font-bold text-sm flex items-center justify-center gap-2 transition'
+                : 'py-3 px-4 rounded-xl border-2 border-slate-200 bg-white text-slate-500 font-bold text-sm flex items-center justify-center gap-2 transition';
             populateCategoryDropdown(type);
         }
 
         function openTransactionModal(defaultType = 'IN', editTxId = null) {
             const modal = document.getElementById('transaction-modal');
-            const form = document.getElementById('transaction-form');
-            form.reset();
+            document.getElementById('transaction-form').reset();
+            const activeCashierName = window.currentUserProfile ? window.currentUserProfile.name : 'Kasir';
 
             if (editTxId) {
                 const tx = window.appState.transactions.find(t => t.id === editTxId);
@@ -1549,132 +1439,60 @@
                 document.getElementById('tx-description').value = tx.description;
                 document.getElementById('tx-date').value = tx.date;
                 document.getElementById('tx-time').value = tx.time;
-                document.getElementById('tx-cashier').value = tx.cashier || window.appState.settings.cashierName;
-
-                const radios = document.querySelectorAll('input[name="tx-method"]');
-                radios.forEach(r => r.checked = (r.value === tx.method));
+                document.getElementById('tx-cashier').value = tx.cashier || activeCashierName;
+                document.querySelectorAll('input[name="tx-method"]').forEach(r => r.checked = (r.value === tx.method));
             } else {
                 document.getElementById('modal-tx-title').textContent = 'Tambah Transaksi Baru';
                 document.getElementById('tx-id').value = '';
                 selectTxType(defaultType);
                 document.getElementById('tx-date').value = getTodayStr(0);
                 document.getElementById('tx-time').value = getCurrentTimeStr();
-                document.getElementById('tx-cashier').value = window.appState.settings.cashierName;
+                document.getElementById('tx-cashier').value = activeCashierName;
             }
-
             modal.classList.remove('hidden');
             setTimeout(() => document.getElementById('tx-amount').focus(), 100);
         }
 
-        function closeTransactionModal() {
-            document.getElementById('transaction-modal').classList.add('hidden');
-        }
+        function closeTransactionModal() { document.getElementById('transaction-modal').classList.add('hidden'); }
 
-        // Auto-format Rupiah while typing
-        document.getElementById('tx-amount').addEventListener('input', function() {
-            formatInputThousands(this);
-        });
-        document.getElementById('input-initial-balance').addEventListener('input', function() {
-            formatInputThousands(this);
-        });
-        document.getElementById('input-actual-balance').addEventListener('input', function() {
-            formatInputThousands(this);
-        });
+        document.getElementById('tx-amount').addEventListener('input', function() { formatInputThousands(this); });
+        document.getElementById('input-initial-balance').addEventListener('input', function() { formatInputThousands(this); });
+        document.getElementById('input-actual-balance').addEventListener('input', function() { formatInputThousands(this); });
 
-        // Handle Transaction Form Submit
-        document.getElementById('transaction-form').addEventListener('submit', function(e) {
+        document.getElementById('transaction-form').addEventListener('submit', async function(e) {
             e.preventDefault();
-            if (isSubmittingTx) return;
-
             const amountVal = parseRupiahInput(document.getElementById('tx-amount').value);
-            if (amountVal <= 0) {
-                showToast('Nominal transaksi harus lebih dari Rp 0!', 'error');
-                return;
-            }
+            if (amountVal <= 0) return showToast('Nominal harus lebih dari Rp 0!', 'error');
 
             const description = document.getElementById('tx-description').value.trim();
             const category = document.getElementById('tx-category').value;
             const date = document.getElementById('tx-date').value;
             const time = document.getElementById('tx-time').value;
-            const cashier = document.getElementById('tx-cashier').value.trim() || window.appState.settings.cashierName;
-            const methodEl = document.querySelector('input[name="tx-method"]:checked');
-            const method = methodEl ? methodEl.value : 'Cash';
+            const cashier = document.getElementById('tx-cashier').value.trim();
+            const method = document.querySelector('input[name="tx-method"]:checked')?.value || 'Cash';
             const editId = document.getElementById('tx-id').value;
-
-            if (!description || !date || !time || !category) {
-                showToast('Mohon lengkapi semua kolom wajib!', 'error');
-                return;
-            }
-
-            isSubmittingTx = true;
-            const saveBtn = document.getElementById('btn-save-tx');
-            saveBtn.disabled = true;
 
             if (editId) {
                 const idx = window.appState.transactions.findIndex(t => t.id === editId);
                 if (idx !== -1) {
-                    window.appState.transactions[idx] = {
-                        ...window.appState.transactions[idx],
-                        type: selectedModalTxType,
-                        amount: amountVal,
-                        category,
-                        description,
-                        date,
-                        time,
-                        method,
-                        cashier
-                    };
-                    showToast('Transaksi berhasil diperbarui!');
+                    window.appState.transactions[idx] = { ...window.appState.transactions[idx], type: selectedModalTxType, amount: amountVal, category, description, date, time, method, cashier };
                 }
             } else {
-                const newTx = {
-                    id: generateId('TX'),
-                    type: selectedModalTxType,
-                    amount: amountVal,
-                    category,
-                    description,
-                    date,
-                    time,
-                    method,
-                    cashier
-                };
-                window.appState.transactions.unshift(newTx);
-                showToast(`Transaksi ${selectedModalTxType === 'IN' ? 'Uang Masuk' : 'Uang Keluar'} berhasil disimpan!`);
+                window.appState.transactions.unshift({ id: generateId('TX'), type: selectedModalTxType, amount: amountVal, category, description, date, time, method, cashier });
             }
 
-            saveState();
             closeTransactionModal();
-            refreshAllUI();
-
-            setTimeout(() => {
-                isSubmittingTx = false;
-                saveBtn.disabled = false;
-            }, 400);
+            await window.saveStateToCloud();
+            showToast('Transaksi tersimpan & tersinkronisasi!');
         });
 
-        // ==================== 3. TRANSACTION HISTORY PAGE ====================
-        function populateHistoryCategoryFilter() {
+        // ==================== HISTORY, REPORTS, BALANCE & SETTINGS ====================
+        function renderHistoryPage() {
             const select = document.getElementById('filter-category');
             const currentVal = select.value;
             const allCats = [...new Set([...window.appState.categories.IN, ...window.appState.categories.OUT])];
-            select.innerHTML = `<option value="ALL">Semua Kategori</option>` +
-                allCats.map(c => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
+            select.innerHTML = `<option value="ALL">Semua Kategori</option>` + allCats.map(c => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
             if (allCats.includes(currentVal)) select.value = currentVal;
-        }
-
-        function resetHistoryFilters() {
-            document.getElementById('filter-search').value = '';
-            document.getElementById('filter-type').value = 'ALL';
-            document.getElementById('filter-category').value = 'ALL';
-            document.getElementById('filter-method').value = 'ALL';
-            document.getElementById('filter-date-start').value = '';
-            document.getElementById('filter-date-end').value = '';
-            document.getElementById('filter-sort').value = 'NEWEST';
-            renderHistoryPage();
-        }
-
-        function renderHistoryPage() {
-            populateHistoryCategoryFilter();
 
             const search = document.getElementById('filter-search').value.toLowerCase().trim();
             const typeFilter = document.getElementById('filter-type').value;
@@ -1690,440 +1508,219 @@
                 if (methodFilter !== 'ALL' && tx.method !== methodFilter) return false;
                 if (dateStart && tx.date < dateStart) return false;
                 if (dateEnd && tx.date > dateEnd) return false;
-                if (search) {
-                    const hay = `${tx.description} ${tx.cashier} ${tx.category}`.toLowerCase();
-                    if (!hay.includes(search)) return false;
-                }
+                if (search && !`${tx.description} ${tx.cashier} ${tx.category}`.toLowerCase().includes(search)) return false;
                 return true;
-            });
-
-            filtered.sort((a, b) => {
-                const dtA = `${a.date} ${a.time}`;
-                const dtB = `${b.date} ${b.time}`;
-                return sortOrder === 'NEWEST' ? dtB.localeCompare(dtA) : dtA.localeCompare(dtB);
-            });
+            }).sort((a, b) => sortOrder === 'NEWEST' ? `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`) : `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
 
             document.getElementById('history-count-badge').textContent = `${filtered.length} Transaksi`;
-
             const tbody = document.getElementById('history-tbody');
-            if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" class="py-12 text-center text-slate-400 text-sm">Tidak ada transaksi yang sesuai dengan filter pencarian.</td></tr>`;
-                return;
-            }
-
-            tbody.innerHTML = filtered.map(tx => {
-                const isIn = tx.type === 'IN';
-                return `
-                    <tr class="hover:bg-slate-50/80 transition">
-                        <td class="py-3.5 px-5 whitespace-nowrap">
-                            <div class="font-bold text-slate-900 text-xs sm:text-sm">${formatIndoDate(tx.date)}</div>
-                            <div class="text-[11px] text-slate-400">${escapeHTML(tx.time)} WIB</div>
-                        </td>
-                        <td class="py-3.5 px-5">
-                            <div class="font-semibold text-slate-800">${escapeHTML(tx.description)}</div>
-                            <div class="text-[10px] font-mono text-slate-400">${escapeHTML(tx.id)}</div>
-                        </td>
-                        <td class="py-3.5 px-5 whitespace-nowrap">
-                            <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold ${isIn ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">
-                                ${escapeHTML(tx.category)}
-                            </span>
-                        </td>
-                        <td class="py-3.5 px-5 whitespace-nowrap">
-                            <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">
-                                ${escapeHTML(tx.method)}
-                            </span>
-                        </td>
-                        <td class="py-3.5 px-5 whitespace-nowrap text-xs font-medium text-slate-600">
-                            ${escapeHTML(tx.cashier || '-')}
-                        </td>
-                        <td class="py-3.5 px-5 whitespace-nowrap text-right font-extrabold ${isIn ? 'text-emerald-600' : 'text-rose-600'}">
-                            ${isIn ? '+' : '-'} ${formatRupiah(tx.amount)}
-                        </td>
+            tbody.innerHTML = filtered.length === 0
+                ? `<tr><td colspan="7" class="py-12 text-center text-slate-400 text-sm">Tidak ada transaksi ditemukan.</td></tr>`
+                : filtered.map(tx => {
+                    const isIn = tx.type === 'IN';
+                    return `<tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-3.5 px-5 whitespace-nowrap"><div class="font-bold text-slate-900 text-xs sm:text-sm">${formatIndoDate(tx.date)}</div><div class="text-[11px] text-slate-400">${escapeHTML(tx.time)} WIB</div></td>
+                        <td class="py-3.5 px-5"><div class="font-semibold text-slate-800">${escapeHTML(tx.description)}</div></td>
+                        <td class="py-3.5 px-5 whitespace-nowrap"><span class="px-2.5 py-1 rounded-lg text-xs font-semibold ${isIn ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">${escapeHTML(tx.category)}</span></td>
+                        <td class="py-3.5 px-5 whitespace-nowrap"><span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">${escapeHTML(tx.method)}</span></td>
+                        <td class="py-3.5 px-5 whitespace-nowrap text-xs font-medium text-slate-600">${escapeHTML(tx.cashier || '-')}</td>
+                        <td class="py-3.5 px-5 whitespace-nowrap text-right font-extrabold ${isIn ? 'text-emerald-600' : 'text-rose-600'}">${isIn ? '+' : '-'} ${formatRupiah(tx.amount)}</td>
                         <td class="py-3.5 px-5 whitespace-nowrap text-center">
-                            <div class="inline-flex items-center gap-1">
-                                <button onclick="openTransactionModal('${tx.type}', '${tx.id}')" title="Edit Transaksi" class="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition">
-                                    <i data-lucide="pencil" class="w-4 h-4"></i>
-                                </button>
-                                <button onclick="confirmDeleteTransaction('${tx.id}')" title="Hapus Transaksi" class="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
-                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
-                                </button>
-                            </div>
+                            <button onclick="openTransactionModal('${tx.type}', '${tx.id}')" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                            <button onclick="confirmDeleteTransaction('${tx.id}')" class="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                         </td>
-                    </tr>
-                `;
-            }).join('');
-
+                    </tr>`;
+                }).join('');
             lucide.createIcons({ nodes: [tbody] });
+        }
+
+        function resetHistoryFilters() {
+            ['filter-search', 'filter-date-start', 'filter-date-end'].forEach(id => document.getElementById(id).value = '');
+            ['filter-type', 'filter-category', 'filter-method'].forEach(id => document.getElementById(id).value = 'ALL');
+            renderHistoryPage();
         }
 
         function confirmDeleteTransaction(txId) {
             const tx = window.appState.transactions.find(t => t.id === txId);
             if (!tx) return;
-            openConfirmModal(
-                'Hapus Transaksi?',
-                `Hapus "${tx.description}" senilai ${formatRupiah(tx.amount)}? Saldo kas akan dihitung ulang secara otomatis.`,
-                () => {
-                    window.appState.transactions = window.appState.transactions.filter(t => t.id !== txId);
-                    saveState();
-                    refreshAllUI();
-                    showToast('Transaksi berhasil dihapus.');
-                }
-            );
+            openConfirmModal('Hapus Transaksi?', `Hapus "${tx.description}" senilai ${formatRupiah(tx.amount)}?`, async () => {
+                window.appState.transactions = window.appState.transactions.filter(t => t.id !== txId);
+                await window.saveStateToCloud();
+                showToast('Transaksi dihapus.');
+            });
         }
 
-        // ==================== 4. FINANCIAL REPORTS & EXPORT ====================
-        let currentReportPreset = 'today';
-        let currentReportFilteredTxs = [];
-        let currentReportPeriodText = 'Hari Ini';
-
+        // Reports
+        let currentReportPreset = 'today', currentReportFilteredTxs = [], currentReportPeriodText = 'Hari Ini';
         function setReportPreset(preset) {
             currentReportPreset = preset;
             document.querySelectorAll('.report-preset-btn').forEach(btn => {
-                if (btn.dataset.reportPreset === preset) {
-                    btn.className = 'report-preset-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-brand-gradient text-white shadow-xs transition';
-                } else {
-                    btn.className = 'report-preset-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-purple-50 text-purple-800 hover:bg-purple-100 transition';
-                }
+                btn.className = btn.dataset.reportPreset === preset
+                    ? 'report-preset-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-brand-gradient text-white shadow-xs transition'
+                    : 'report-preset-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-purple-50 text-purple-800 hover:bg-purple-100 transition';
             });
-
-            const customDiv = document.getElementById('report-custom-range');
-            if (preset === 'custom') {
-                customDiv.classList.remove('hidden');
-                if (!document.getElementById('report-start-date').value) {
-                    document.getElementById('report-start-date').value = getTodayStr(-7);
-                    document.getElementById('report-end-date').value = getTodayStr(0);
-                }
-            } else {
-                customDiv.classList.add('hidden');
-            }
+            document.getElementById('report-custom-range').classList.toggle('hidden', preset !== 'custom');
             renderReportPage();
         }
 
         function getReportDateRange() {
-            const today = getTodayStr(0);
-            const now = new Date();
-
-            if (currentReportPreset === 'today') {
-                return { start: today, end: today, label: `Hari Ini (${formatIndoDate(today)})` };
-            }
-            if (currentReportPreset === 'yesterday') {
-                const yest = getTodayStr(-1);
-                return { start: yest, end: yest, label: `Kemarin (${formatIndoDate(yest)})` };
-            }
-            if (currentReportPreset === 'last7') {
-                const start = getTodayStr(-6);
-                return { start, end: today, label: `7 Hari Terakhir (${formatIndoDate(start)} - ${formatIndoDate(today)})` };
-            }
-            if (currentReportPreset === 'thisMonth') {
-                const start = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
-                return { start, end: today, label: `Bulan Ini (${formatIndoDate(start)} - ${formatIndoDate(today)})` };
-            }
+            const today = getTodayStr(0), now = new Date();
+            if (currentReportPreset === 'today') return { start: today, end: today, label: `Hari Ini (${formatIndoDate(today)})` };
+            if (currentReportPreset === 'yesterday') { const y = getTodayStr(-1); return { start: y, end: y, label: `Kemarin (${formatIndoDate(y)})` }; }
+            if (currentReportPreset === 'last7') { const s = getTodayStr(-6); return { start: s, end: today, label: `7 Hari Terakhir` }; }
+            if (currentReportPreset === 'thisMonth') { const s = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`; return { start: s, end: today, label: 'Bulan Ini' }; }
             if (currentReportPreset === 'lastMonth') {
                 const prev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-                const lastDayPrev = new Date(now.getFullYear(), now.getMonth(), 0);
-                const start = `${prev.getFullYear()}-${String(prev.getMonth() + 1).padStart(2, '0')}-01`;
-                const end = `${lastDayPrev.getFullYear()}-${String(lastDayPrev.getMonth() + 1).padStart(2, '0')}-${String(lastDayPrev.getDate()).padStart(2, '0')}`;
-                return { start, end, label: `Bulan Sebelumnya (${formatIndoDate(start)} - ${formatIndoDate(end)})` };
+                const last = new Date(now.getFullYear(), now.getMonth(), 0);
+                return { start: `${prev.getFullYear()}-${String(prev.getMonth() + 1).padStart(2, '0')}-01`, end: `${last.getFullYear()}-${String(last.getMonth() + 1).padStart(2, '0')}-${String(last.getDate()).padStart(2, '0')}`, label: 'Bulan Lalu' };
             }
-            const s = document.getElementById('report-start-date').value || today;
-            const e = document.getElementById('report-end-date').value || today;
-            return { start: s, end: e, label: `${formatIndoDate(s)} - ${formatIndoDate(e)}` };
+            return { start: document.getElementById('report-start-date').value || today, end: document.getElementById('report-end-date').value || today, label: 'Periode Kustom' };
         }
 
         function renderReportPage() {
             const range = getReportDateRange();
             currentReportPeriodText = range.label;
-
-            const filtered = window.appState.transactions
-                .filter(t => t.date >= range.start && t.date <= range.end)
-                .sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
-
+            const filtered = window.appState.transactions.filter(t => t.date >= range.start && t.date <= range.end);
             currentReportFilteredTxs = filtered;
 
             const sumIn = filtered.filter(t => t.type === 'IN').reduce((s, t) => s + t.amount, 0);
             const sumOut = filtered.filter(t => t.type === 'OUT').reduce((s, t) => s + t.amount, 0);
             const net = sumIn - sumOut;
-            const globalTotals = calculateTotals();
 
             document.getElementById('rep-total-in').textContent = formatRupiah(sumIn);
             document.getElementById('rep-total-out').textContent = formatRupiah(sumOut);
-            const netEl = document.getElementById('rep-net-flow');
-            netEl.textContent = `${net >= 0 ? '+' : ''}${formatRupiah(net)}`;
-            netEl.className = `text-xl sm:text-2xl font-extrabold mt-2 ${net >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
-            document.getElementById('rep-ending-balance').textContent = formatRupiah(globalTotals.currentBalance);
-
+            document.getElementById('rep-net-flow').textContent = `${net >= 0 ? '+' : ''}${formatRupiah(net)}`;
+            document.getElementById('rep-ending-balance').textContent = formatRupiah(calculateTotals().currentBalance);
             document.getElementById('rep-period-badge').textContent = range.label;
-            document.getElementById('print-period-label').textContent = range.label;
-            document.getElementById('print-business-name').textContent = window.appState.settings.businessName;
 
-            // Category Recap
             const catMap = {};
-            filtered.forEach(t => {
-                const key = `${t.type}::${t.category}`;
-                catMap[key] = (catMap[key] || 0) + t.amount;
-            });
+            filtered.forEach(t => { const k = `${t.type}::${t.category}`; catMap[k] = (catMap[k] || 0) + t.amount; });
+            document.getElementById('rep-category-list').innerHTML = Object.entries(catMap).map(([k, total]) => {
+                const [type, name] = k.split('::');
+                const isIn = type === 'IN';
+                return `<div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex justify-between text-xs font-bold"><span>${escapeHTML(name)}</span><span class="${isIn ? 'text-emerald-600' : 'text-rose-600'}">${formatRupiah(total)}</span></div>`;
+            }).join('') || `<p class="text-xs text-slate-400 text-center py-4">Tidak ada data.</p>`;
 
-            const catContainer = document.getElementById('rep-category-list');
-            const catEntries = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
-            if (catEntries.length === 0) {
-                catContainer.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">Belum ada data kategori pada periode ini.</p>`;
-            } else {
-                catContainer.innerHTML = catEntries.map(([key, total]) => {
-                    const [type, catName] = key.split('::');
-                    const isIn = type === 'IN';
-                    const baseTotal = isIn ? sumIn : sumOut;
-                    const pct = baseTotal > 0 ? Math.round((total / baseTotal) * 100) : 0;
-                    return `
-                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
-                            <div class="flex items-center justify-between text-xs font-bold mb-1.5">
-                                <span class="flex items-center gap-2 text-slate-800">
-                                    <span class="w-2 h-2 rounded-full ${isIn ? 'bg-emerald-500' : 'bg-rose-500'}"></span>
-                                    ${escapeHTML(catName)}
-                                </span>
-                                <span class="${isIn ? 'text-emerald-600' : 'text-rose-600'}">${formatRupiah(total)} (${pct}%)</span>
-                            </div>
-                            <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
-                                <div class="h-full ${isIn ? 'bg-emerald-500' : 'bg-rose-500'}" style="width: ${pct}%"></div>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-            }
-
-            // Payment Method Recap
-            const methods = ['Cash', 'Transfer', 'QRIS'];
-            const methodContainer = document.getElementById('rep-method-list');
-            methodContainer.innerHTML = methods.map(m => {
+            document.getElementById('rep-method-list').innerHTML = ['Cash', 'Transfer', 'QRIS'].map(m => {
                 const mIn = filtered.filter(t => t.method === m && t.type === 'IN').reduce((s, t) => s + t.amount, 0);
                 const mOut = filtered.filter(t => t.method === m && t.type === 'OUT').reduce((s, t) => s + t.amount, 0);
-                return `
-                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between">
-                        <div>
-                            <p class="text-sm font-bold text-slate-900">${m}</p>
-                            <p class="text-[11px] text-slate-500">Masuk: <span class="text-emerald-600 font-semibold">${formatRupiah(mIn)}</span> • Keluar: <span class="text-rose-600 font-semibold">${formatRupiah(mOut)}</span></p>
-                        </div>
-                        <div class="text-right">
-                            <span class="text-xs font-bold text-slate-500 block">Selisih</span>
-                            <span class="text-sm font-extrabold text-slate-900">${formatRupiah(mIn - mOut)}</span>
-                        </div>
-                    </div>
-                `;
+                return `<div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100 flex justify-between"><span class="text-sm font-bold">${m}</span><span class="text-sm font-extrabold">${formatRupiah(mIn - mOut)}</span></div>`;
             }).join('');
 
-            // Detailed Table
-            const tbody = document.getElementById('rep-transactions-tbody');
-            if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-slate-400 text-sm">Tidak ada transaksi pada periode yang dipilih.</td></tr>`;
-            } else {
-                tbody.innerHTML = filtered.map(tx => {
-                    const isIn = tx.type === 'IN';
-                    return `
-                        <tr>
-                            <td class="py-3 px-5 whitespace-nowrap text-xs font-semibold text-slate-700">${formatIndoDate(tx.date)} • ${escapeHTML(tx.time)}</td>
-                            <td class="py-3 px-5 font-medium text-slate-900">${escapeHTML(tx.description)}</td>
-                            <td class="py-3 px-5 text-xs font-semibold text-slate-600">${escapeHTML(tx.category)}</td>
-                            <td class="py-3 px-5 text-xs font-semibold text-slate-600">${escapeHTML(tx.method)}</td>
-                            <td class="py-3 px-5">
-                                <span class="px-2 py-0.5 rounded text-[11px] font-bold ${isIn ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">
-                                    ${isIn ? 'Masuk' : 'Keluar'}
-                                </span>
-                            </td>
-                            <td class="py-3 px-5 text-right font-bold ${isIn ? 'text-emerald-600' : 'text-rose-600'}">
-                                ${isIn ? '+' : '-'} ${formatRupiah(tx.amount)}
-                            </td>
-                        </tr>
-                    `;
-                }).join('');
-            }
+            document.getElementById('rep-transactions-tbody').innerHTML = filtered.map(tx => `<tr>
+                <td class="py-3 px-5 text-xs">${formatIndoDate(tx.date)} • ${tx.time}</td>
+                <td class="py-3 px-5 font-medium">${escapeHTML(tx.description)}</td>
+                <td class="py-3 px-5 text-xs">${escapeHTML(tx.category)}</td>
+                <td class="py-3 px-5 text-xs">${escapeHTML(tx.method)}</td>
+                <td class="py-3 px-5 text-xs font-bold">${tx.type === 'IN' ? 'Masuk' : 'Keluar'}</td>
+                <td class="py-3 px-5 text-right font-bold ${tx.type === 'IN' ? 'text-emerald-600' : 'text-rose-600'}">${formatRupiah(tx.amount)}</td>
+            </tr>`).join('') || `<tr><td colspan="6" class="py-8 text-center text-slate-400 text-sm">Kosong</td></tr>`;
         }
 
         function exportReportExcel() {
-            if (typeof XLSX === 'undefined') {
-                showToast('Library Excel sedang dimuat, coba sesaat lagi.', 'error');
-                return;
-            }
-            const rows = currentReportFilteredTxs.map((tx, idx) => ({
-                'No': idx + 1,
-                'Tanggal': tx.date,
-                'Jam': tx.time,
-                'Jenis': tx.type === 'IN' ? 'Uang Masuk' : 'Uang Keluar',
-                'Kategori': tx.category,
-                'Keterangan': tx.description,
-                'Metode Pembayaran': tx.method,
-                'Kasir': tx.cashier || '-',
-                'Nominal (Rp)': tx.type === 'IN' ? tx.amount : -tx.amount
-            }));
-
-            if (rows.length === 0) {
-                showToast('Tidak ada data transaksi pada periode ini untuk diekspor.', 'error');
-                return;
-            }
-
+            const rows = currentReportFilteredTxs.map((tx, i) => ({ No: i + 1, Tanggal: tx.date, Jam: tx.time, Jenis: tx.type, Kategori: tx.category, Keterangan: tx.description, Metode: tx.method, Kasir: tx.cashier, Nominal: tx.amount }));
+            if (!rows.length) return showToast('Tidak ada data untuk diekspor.', 'error');
             const ws = XLSX.utils.json_to_sheet(rows);
             const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, 'Laporan Kas');
-            const fileName = `Laporan_KasirFlow_${getTodayStr(0)}.xlsx`;
-            XLSX.writeFile(wb, fileName);
-            showToast('File Excel (.xlsx) berhasil diunduh!');
+            XLSX.utils.book_append_sheet(wb, ws, 'Laporan');
+            XLSX.writeFile(wb, `Laporan_KasirinBrey_${getTodayStr(0)}.xlsx`);
         }
 
         function exportReportPDF() {
-            if (!window.jspdf || !window.jspdf.jsPDF) {
-                showToast('Library PDF sedang dimuat, coba sesaat lagi.', 'error');
-                return;
-            }
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF();
-
-            const bizName = window.appState.settings.businessName;
-            const sumIn = currentReportFilteredTxs.filter(t => t.type === 'IN').reduce((s, t) => s + t.amount, 0);
-            const sumOut = currentReportFilteredTxs.filter(t => t.type === 'OUT').reduce((s, t) => s + t.amount, 0);
-            const globals = calculateTotals();
-
-            // Header
-            doc.setFontSize(16);
-            doc.setFont('helvetica', 'bold');
-            doc.text(`${bizName} — Kasirin Brey`, 14, 18);
-
-            doc.setFontSize(10);
-            doc.setFont('helvetica', 'normal');
-            doc.setTextColor(100);
-            doc.text(`Laporan Keuangan (by ragknoct M3) • Periode: ${currentReportPeriodText}`, 14, 25);
-            doc.text(`Dicetak pada: ${formatIndoDate(getTodayStr(0))} ${getCurrentTimeStr()} WIB`, 14, 30);
-
-            // Summary Box
-            doc.setTextColor(88, 28, 135);
-            doc.setFont('helvetica', 'bold');
-            doc.text(`Total Pemasukan: ${formatRupiah(sumIn)}`, 14, 40);
-            doc.text(`Total Pengeluaran: ${formatRupiah(sumOut)}`, 85, 40);
-            doc.text(`Saldo Akhir Kas: ${formatRupiah(globals.currentBalance)}`, 150, 40);
-
-            const bodyData = currentReportFilteredTxs.map((tx, idx) => [
-                idx + 1,
-                `${formatIndoDate(tx.date)} ${tx.time}`,
-                tx.description,
-                tx.category,
-                tx.method,
-                tx.type === 'IN' ? 'Masuk' : 'Keluar',
-                `${tx.type === 'IN' ? '+' : '-'} ${formatRupiah(tx.amount)}`
-            ]);
-
+            doc.text(`${window.appState.settings.businessName} — Laporan Keuangan`, 14, 18);
             doc.autoTable({
-                startY: 46,
-                head: [['No', 'Waktu', 'Keterangan', 'Kategori', 'Metode', 'Jenis', 'Nominal']],
-                body: bodyData,
-                styles: { fontSize: 8, cellPadding: 2.5 },
-                headStyles: { fillColor: [124, 58, 237] }
+                startY: 25,
+                head: [['No', 'Waktu', 'Keterangan', 'Kategori', 'Metode', 'Nominal']],
+                body: currentReportFilteredTxs.map((tx, i) => [i + 1, `${tx.date} ${tx.time}`, tx.description, tx.category, tx.method, formatRupiah(tx.amount)])
             });
-
             doc.save(`Laporan_KasirinBrey_${getTodayStr(0)}.pdf`);
-            showToast('File PDF berhasil diunduh!');
         }
 
-        // ==================== 5. CASH BALANCE MANAGEMENT ====================
+        // Balance Page
         function renderBalancePage() {
             const totals = calculateTotals();
             document.getElementById('bal-formula-initial').textContent = formatRupiah(totals.initial);
             document.getElementById('bal-formula-in').textContent = formatRupiah(totals.totalIn);
             document.getElementById('bal-formula-out').textContent = formatRupiah(totals.totalOut);
             document.getElementById('bal-formula-final').textContent = formatRupiah(totals.currentBalance);
-
             document.getElementById('input-initial-balance').value = totals.initial.toLocaleString('id-ID');
 
-            const logsTbody = document.getElementById('balance-logs-tbody');
-            const logs = window.appState.balanceLogs || [];
-            if (logs.length === 0) {
-                logsTbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400 text-sm">Belum ada riwayat perubahan saldo.</td></tr>`;
-            } else {
-                logsTbody.innerHTML = logs.map(log => {
-                    const isPos = log.diff >= 0;
-                    return `
-                        <tr>
-                            <td class="py-3.5 px-5 text-xs font-semibold text-slate-700 whitespace-nowrap">${escapeHTML(log.timestamp)}</td>
-                            <td class="py-3.5 px-5 whitespace-nowrap">
-                                <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-800">${escapeHTML(log.type)}</span>
-                            </td>
-                            <td class="py-3.5 px-5 text-slate-700">${escapeHTML(log.note)}</td>
-                            <td class="py-3.5 px-5 text-xs font-semibold text-slate-600">${escapeHTML(log.cashier || '-')}</td>
-                            <td class="py-3.5 px-5 text-right font-extrabold ${isPos ? 'text-emerald-600' : 'text-rose-600'}">
-                                ${isPos ? '+' : ''}${formatRupiah(log.diff)}
-                            </td>
-                        </tr>
-                    `;
-                }).join('');
-            }
+            document.getElementById('balance-logs-tbody').innerHTML = (window.appState.balanceLogs || []).map(log => `<tr>
+                <td class="py-3.5 px-5 text-xs">${escapeHTML(log.timestamp)}</td>
+                <td class="py-3.5 px-5 text-xs font-bold">${escapeHTML(log.type)}</td>
+                <td class="py-3.5 px-5">${escapeHTML(log.note)}</td>
+                <td class="py-3.5 px-5 text-xs">${escapeHTML(log.cashier || '-')}</td>
+                <td class="py-3.5 px-5 text-right font-extrabold ${log.diff >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${formatRupiah(log.diff)}</td>
+            </tr>`).join('') || `<tr><td colspan="5" class="py-8 text-center text-slate-400 text-sm">Belum ada riwayat.</td></tr>`;
         }
 
-        document.getElementById('form-initial-balance').addEventListener('submit', function(e) {
+        document.getElementById('form-initial-balance').addEventListener('submit', async function(e) {
             e.preventDefault();
             const newInitial = parseRupiahInput(document.getElementById('input-initial-balance').value);
             const oldInitial = Number(window.appState.settings.initialBalance) || 0;
-            const diff = newInitial - oldInitial;
-
             window.appState.settings.initialBalance = newInitial;
             window.appState.balanceLogs.unshift({
-                id: generateId('BAL'),
-                timestamp: `${getTodayStr(0)} ${getCurrentTimeStr()}`,
-                type: 'Ubah Saldo Awal',
-                note: `Saldo awal diubah dari ${formatRupiah(oldInitial)} menjadi ${formatRupiah(newInitial)}`,
-                cashier: window.appState.settings.cashierName,
-                diff
+                id: generateId('BAL'), timestamp: `${getTodayStr(0)} ${getCurrentTimeStr()}`,
+                type: 'Ubah Saldo Awal', note: `Diubah menjadi ${formatRupiah(newInitial)}`,
+                cashier: window.currentUserProfile?.name || 'Admin', diff: newInitial - oldInitial
             });
-
-            saveState();
-            refreshAllUI();
-            showToast('Saldo awal berhasil diperbarui!');
+            await window.saveStateToCloud();
+            showToast('Saldo awal diperbarui!');
         });
 
-        document.getElementById('form-adjust-balance').addEventListener('submit', function(e) {
+        document.getElementById('form-adjust-balance').addEventListener('submit', async function(e) {
             e.preventDefault();
             const actualCash = parseRupiahInput(document.getElementById('input-actual-balance').value);
             const reason = document.getElementById('input-adjust-reason').value.trim();
-            const currentSystem = calculateTotals().currentBalance;
-            const diff = actualCash - currentSystem;
+            const diff = actualCash - calculateTotals().currentBalance;
+            if (diff === 0) return showToast('Saldo sudah sesuai!');
 
-            if (diff === 0) {
-                showToast('Saldo fisik sudah sama persis dengan saldo sistem!', 'success');
-                return;
-            }
-
-            const adjType = diff > 0 ? 'IN' : 'OUT';
-            const adjCategory = diff > 0 ? 'Pendapatan Lainnya' : 'Pengeluaran Lainnya';
-
+            const cashierName = window.currentUserProfile?.name || 'Admin';
             window.appState.transactions.unshift({
-                id: generateId('ADJ'),
-                type: adjType,
-                date: getTodayStr(0),
-                time: getCurrentTimeStr(),
-                category: adjCategory,
-                description: `[Penyesuaian Saldo] ${reason}`,
-                amount: Math.abs(diff),
-                method: 'Cash',
-                cashier: window.appState.settings.cashierName
+                id: generateId('ADJ'), type: diff > 0 ? 'IN' : 'OUT', date: getTodayStr(0), time: getCurrentTimeStr(),
+                category: diff > 0 ? 'Pendapatan Lainnya' : 'Pengeluaran Lainnya',
+                description: `[Penyesuaian Saldo] ${reason}`, amount: Math.abs(diff), method: 'Cash', cashier: cashierName
             });
-
             window.appState.balanceLogs.unshift({
-                id: generateId('BAL'),
-                timestamp: `${getTodayStr(0)} ${getCurrentTimeStr()}`,
-                type: 'Penyesuaian Kas',
-                note: `${reason} (Sistem: ${formatRupiah(currentSystem)} → Fisik: ${formatRupiah(actualCash)})`,
-                cashier: window.appState.settings.cashierName,
-                diff
+                id: generateId('BAL'), timestamp: `${getTodayStr(0)} ${getCurrentTimeStr()}`,
+                type: 'Penyesuaian Kas', note: reason, cashier: cashierName, diff
             });
-
             document.getElementById('input-actual-balance').value = '';
             document.getElementById('input-adjust-reason').value = '';
-            saveState();
-            refreshAllUI();
-            showToast('Penyesuaian saldo berhasil dicatat!');
+            await window.saveStateToCloud();
+            showToast('Penyesuaian saldo tercatat!');
         });
 
-        // ==================== 6. SETTINGS & CATEGORIES ====================
+        // Settings & Registered Users Table
+        function renderRegisteredUsersTable() {
+            const tbody = document.getElementById('registered-users-tbody');
+            const addBox = document.getElementById('add-staff-box');
+            if (!tbody) return;
+
+            const isOwner = window.currentUserProfile?.role === 'owner';
+            if (addBox) addBox.classList.toggle('hidden', !isOwner);
+
+            tbody.innerHTML = (window.registeredStoreUsers || []).map(u => {
+                const isSelf = u.uid === window.currentUserProfile?.uid;
+                const isActive = u.status !== 'disabled';
+                return `<tr>
+                    <td class="py-3 px-4 font-bold text-slate-900">${escapeHTML(u.name)} ${isSelf ? '<span class="text-[10px] bg-pink-100 text-pink-700 px-1.5 py-0.5 rounded ml-1">Anda</span>' : ''}</td>
+                    <td class="py-3 px-4 text-xs text-slate-600">${escapeHTML(u.email)}</td>
+                    <td class="py-3 px-4"><span class="px-2 py-0.5 rounded text-[11px] font-bold uppercase ${u.role === 'owner' ? 'bg-purple-100 text-purple-800' : 'bg-slate-100 text-slate-700'}">${escapeHTML(u.role)}</span></td>
+                    <td class="py-3 px-4"><span class="px-2 py-0.5 rounded text-[11px] font-bold ${isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">${isActive ? 'Aktif' : 'Nonaktif'}</span></td>
+                    <td class="py-3 px-4 text-center">
+                        ${isOwner && !isSelf ? `<button onclick="toggleUserStatus('${u.uid}', '${u.status || 'active'}')" class="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-100 text-xs font-bold">${isActive ? 'Nonaktifkan' : 'Aktifkan'}</button>` : '<span class="text-xs text-slate-400">-</span>'}
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
         function renderSettingsPage() {
             document.getElementById('set-business-name').value = window.appState.settings.businessName;
-            document.getElementById('set-cashier-name').value = window.appState.settings.cashierName;
-            document.getElementById('set-cashier-pin').value = window.appState.settings.pin || '1234';
-
+            document.getElementById('set-cashier-name').value = window.currentUserProfile?.name || '';
+            renderRegisteredUsersTable();
             renderCategoryManagerList('IN', 'list-cat-in');
             renderCategoryManagerList('OUT', 'list-cat-out');
         }
@@ -2131,172 +1728,69 @@
         function renderCategoryManagerList(type, containerId) {
             const container = document.getElementById(containerId);
             const list = window.appState.categories[type] || [];
-            container.innerHTML = list.map((cat, index) => `
-                <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                    <span class="text-sm font-semibold text-slate-800">${escapeHTML(cat)}</span>
-                    ${list.length > 1 ? `
-                        <button type="button" onclick="deleteCategory('${type}', ${index})" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Hapus Kategori">
-                            <i data-lucide="trash-2" class="w-4 h-4"></i>
-                        </button>
-                    ` : ''}
-                </div>
-            `).join('');
+            container.innerHTML = list.map((cat, idx) => `<div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                <span class="text-sm font-semibold text-slate-800">${escapeHTML(cat)}</span>
+                ${list.length > 1 ? `<button type="button" onclick="deleteCategory('${type}', ${idx})" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
+            </div>`).join('');
             lucide.createIcons({ nodes: [container] });
         }
 
-        function addCategory(e, type) {
+        async function addCategory(e, type) {
             e.preventDefault();
-            const inputId = type === 'IN' ? 'new-cat-in' : 'new-cat-out';
-            const inputEl = document.getElementById(inputId);
+            const inputEl = document.getElementById(type === 'IN' ? 'new-cat-in' : 'new-cat-out');
             const val = inputEl.value.trim();
             if (!val) return;
-
-            if (window.appState.categories[type].some(c => c.toLowerCase() === val.toLowerCase())) {
-                showToast('Kategori tersebut sudah ada!', 'error');
-                return;
-            }
-
             window.appState.categories[type].push(val);
             inputEl.value = '';
-            saveState();
-            renderSettingsPage();
-            showToast(`Kategori "${val}" berhasil ditambahkan!`);
+            await window.saveStateToCloud();
+            showToast('Kategori ditambahkan!');
         }
 
-        function deleteCategory(type, idx) {
-            const catName = window.appState.categories[type][idx];
-            openConfirmModal(
-                'Hapus Kategori?',
-                `Kategori "${catName}" akan dihapus dari daftar pilihan transaksi baru.`,
-                () => {
-                    window.appState.categories[type].splice(idx, 1);
-                    saveState();
-                    renderSettingsPage();
-                    showToast('Kategori berhasil dihapus.');
-                }
-            );
+        async function deleteCategory(type, idx) {
+            window.appState.categories[type].splice(idx, 1);
+            await window.saveStateToCloud();
+            showToast('Kategori dihapus.');
         }
 
-        document.getElementById('form-business-settings').addEventListener('submit', function(e) {
+        document.getElementById('form-business-settings').addEventListener('submit', async function(e) {
             e.preventDefault();
             const biz = document.getElementById('set-business-name').value.trim();
-            const cashier = document.getElementById('set-cashier-name').value.trim();
-            const pin = document.getElementById('set-cashier-pin').value.trim() || '1234';
-
-            if (!biz || !cashier) return;
-
-            window.appState.settings.businessName = biz;
-            window.appState.settings.cashierName = cashier;
-            window.appState.settings.pin = pin;
-
-            saveState();
+            const userName = document.getElementById('set-cashier-name').value.trim();
+            if (biz) window.appState.settings.businessName = biz;
+            if (userName) await window.updateOwnProfileName(userName);
+            await window.saveStateToCloud();
             refreshAllUI();
-            showToast('Pengaturan profil usaha berhasil disimpan!');
+            showToast('Profil berhasil diperbarui!');
         });
 
         function downloadBackupJSON() {
-            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(window.appState, null, 2));
-            const dlAnchor = document.createElement('a');
-            dlAnchor.setAttribute("href", dataStr);
-            dlAnchor.setAttribute("download", `Backup_KasirinBrey_${getTodayStr(0)}.json`);
-            document.body.appendChild(dlAnchor);
-            dlAnchor.click();
-            dlAnchor.remove();
-            showToast('File backup JSON berhasil diunduh!');
+            const dl = document.createElement('a');
+            dl.href = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(window.appState, null, 2));
+            dl.download = `Backup_KasirinBrey_${getTodayStr(0)}.json`;
+            dl.click();
         }
 
-        function handleRestoreJSON(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                try {
-                    const parsed = JSON.parse(e.target.result);
-                    if (parsed && parsed.settings && Array.isArray(parsed.transactions)) {
-                        window.appState = parsed;
-                        saveState();
-                        refreshAllUI();
-                        showToast('Data berhasil dipulihkan dari file backup!');
-                    } else {
-                        showToast('Format file JSON tidak valid!', 'error');
-                    }
-                } catch (err) {
-                    showToast('Gagal membaca file backup JSON!', 'error');
-                }
-                event.target.value = '';
-            };
-            reader.readAsText(file);
-        }
-
-        function confirmResetDemoData() {
-            openConfirmModal(
-                'Reset ke Data Demo?',
-                'Seluruh transaksi saat ini akan diganti dengan data contoh awal. Tindakan ini tidak dapat dibatalkan.',
-                () => {
-                    window.appState = createDefaultSeedData();
-                    saveState();
-                    refreshAllUI();
-                    showToast('Data aplikasi berhasil direset ke contoh awal.');
-                }
-            );
-        }
-
-        // ==================== CASHIER SHIFT LOGIN / LOCK ====================
-        function lockCashierSession() {
-            document.getElementById('login-cashier-name').value = window.appState.settings.cashierName;
-            document.getElementById('login-cashier-pin').value = '';
-            document.getElementById('auth-lock-screen').classList.remove('hidden');
-        }
-
-        document.getElementById('login-cashier-form').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const nameInput = document.getElementById('login-cashier-name').value.trim();
-            const pinInput = document.getElementById('login-cashier-pin').value.trim();
-            const expectedPin = window.appState.settings.pin || '1234';
-
-            if (pinInput && pinInput !== expectedPin) {
-                showToast('PIN Kasir tidak sesuai! (Default: 1234)', 'error');
-                return;
-            }
-
-            if (nameInput) {
-                window.appState.settings.cashierName = nameInput;
-                saveState();
-                refreshAllUI();
-            }
-
-            document.getElementById('auth-lock-screen').classList.add('hidden');
-            showToast(`Selamat bertugas, ${window.appState.settings.cashierName}!`);
-        });
-
-        // ==================== CONFIRMATION MODAL HELPER ====================
+        // Confirm Modal
         let confirmCallback = null;
-
         function openConfirmModal(title, message, onYes) {
             document.getElementById('confirm-title').textContent = title;
             document.getElementById('confirm-message').textContent = message;
             confirmCallback = onYes;
             document.getElementById('confirm-modal').classList.remove('hidden');
         }
+        function closeConfirmModal() { document.getElementById('confirm-modal').classList.add('hidden'); confirmCallback = null; }
+        document.getElementById('confirm-yes-btn').addEventListener('click', () => { if (confirmCallback) confirmCallback(); closeConfirmModal(); });
 
-        function closeConfirmModal() {
-            document.getElementById('confirm-modal').classList.add('hidden');
-            confirmCallback = null;
-        }
-
-        document.getElementById('confirm-yes-btn').addEventListener('click', function() {
-            if (typeof confirmCallback === 'function') {
-                confirmCallback();
-            }
-            closeConfirmModal();
-        });
-
-        // ==================== GLOBAL REFRESH ====================
         window.refreshAllUI = function() {
-            // Update Header & Sidebar Labels
+            const uName = window.currentUserProfile?.name || 'Memuat...';
+            const uEmail = window.currentUserProfile?.email || '-';
+            const uRole = (window.currentUserProfile?.role || 'kasir').toUpperCase();
+
             document.getElementById('header-business-name').textContent = window.appState.settings.businessName;
-            document.getElementById('header-cashier-name').textContent = window.appState.settings.cashierName;
-            document.getElementById('sidebar-cashier-name').textContent = window.appState.settings.cashierName;
+            document.getElementById('header-cashier-name').textContent = uName;
+            document.getElementById('sidebar-cashier-name').textContent = uName;
+            document.getElementById('sidebar-cashier-email').textContent = uEmail;
+            document.getElementById('sidebar-user-role').textContent = uRole;
             document.getElementById('header-current-date').textContent = formatIndoDate(getTodayStr(0));
 
             if (currentPage === 'dashboard') renderDashboard();
@@ -2306,7 +1800,6 @@
             if (currentPage === 'settings') renderSettingsPage();
         };
 
-        // Initial Boot
         window.addEventListener('DOMContentLoaded', () => {
             lucide.createIcons();
             switchPage('dashboard');
