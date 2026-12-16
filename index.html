@@ -177,11 +177,13 @@
                     <i data-lucide="file-bar-chart-2" class="w-5 h-5"></i>
                     <span>Laporan Keuangan</span>
                 </button>
-                <button onclick="switchPage('balance')" data-nav="balance" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-pink-50/70 hover:text-pink-700 transition">
+                <!-- Khusus Owner -->
+                <button onclick="switchPage('balance')" data-nav="balance" class="nav-btn owner-only-el w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-pink-50/70 hover:text-pink-700 transition">
                     <i data-lucide="scale" class="w-5 h-5"></i>
                     <span>Manajemen Saldo Kas</span>
                 </button>
-                <button onclick="switchPage('settings')" data-nav="settings" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-pink-50/70 hover:text-pink-700 transition">
+                <!-- Khusus Owner -->
+                <button onclick="switchPage('settings')" data-nav="settings" class="nav-btn owner-only-el w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-pink-50/70 hover:text-pink-700 transition">
                     <i data-lucide="settings" class="w-5 h-5"></i>
                     <span>Pengaturan & Akun</span>
                 </button>
@@ -534,8 +536,8 @@
                     </div>
                 </section>
 
-                <!-- ==================== 4. CASH BALANCE MANAGEMENT PAGE ==================== -->
-                <section id="page-balance" class="page-section hidden space-y-6">
+                <!-- ==================== 4. CASH BALANCE MANAGEMENT PAGE (OWNER ONLY) ==================== -->
+                <section id="page-balance" class="page-section owner-only-el hidden space-y-6">
                     <div>
                         <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Manajemen Saldo Kas</h2>
                         <p class="text-xs sm:text-sm text-slate-500">Perhitungan otomatis saldo akhir, saldo awal, dan penyesuaian fisik laci kasir</p>
@@ -632,8 +634,8 @@
                     </div>
                 </section>
 
-                <!-- ==================== 5. SETTINGS & ACCOUNT MANAGEMENT PAGE ==================== -->
-                <section id="page-settings" class="page-section hidden space-y-6">
+                <!-- ==================== 5. SETTINGS & ACCOUNT MANAGEMENT PAGE (OWNER ONLY) ==================== -->
+                <section id="page-settings" class="page-section owner-only-el hidden space-y-6">
                     <div>
                         <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Pengaturan & Manajemen Akun</h2>
                         <p class="text-xs sm:text-sm text-slate-500">Kelola profil toko, tambah akun staf kasir agar bisa login dari HP/PC, dan atur kategori</p>
@@ -651,7 +653,7 @@
                             </div>
                         </div>
 
-                        <!-- Form Tambah Akun Kasir Baru (Hanya tampil jika role == owner) -->
+                        <!-- Form Tambah Akun Kasir Baru -->
                         <div id="add-staff-box" class="bg-brand-soft p-4 rounded-xl border border-pink-200/70">
                             <p class="text-xs font-extrabold uppercase tracking-wider text-purple-800 mb-3">+ Daftarkan Akun Kasir / Admin Baru</p>
                             <form id="form-add-staff" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
@@ -770,11 +772,13 @@
             <i data-lucide="file-bar-chart-2" class="w-5 h-5"></i>
             <span>Laporan</span>
         </button>
-        <button onclick="switchPage('balance')" data-mobile-nav="balance" class="mobile-nav-btn flex flex-col items-center justify-center w-full h-full text-slate-400 text-[11px] font-medium gap-1">
+        <!-- Khusus Owner -->
+        <button onclick="switchPage('balance')" data-mobile-nav="balance" class="mobile-nav-btn owner-only-el flex flex-col items-center justify-center w-full h-full text-slate-400 text-[11px] font-medium gap-1">
             <i data-lucide="scale" class="w-5 h-5"></i>
             <span>Saldo</span>
         </button>
-        <button onclick="switchPage('settings')" data-mobile-nav="settings" class="mobile-nav-btn flex flex-col items-center justify-center w-full h-full text-slate-400 text-[11px] font-medium gap-1">
+        <!-- Khusus Owner -->
+        <button onclick="switchPage('settings')" data-mobile-nav="settings" class="mobile-nav-btn owner-only-el flex flex-col items-center justify-center w-full h-full text-slate-400 text-[11px] font-medium gap-1">
             <i data-lucide="settings" class="w-5 h-5"></i>
             <span>Akun</span>
         </button>
@@ -928,7 +932,7 @@
 
         let unsubscribeStoreListener = null;
         let unsubscribeUsersListener = null;
-        let isRegisteringNewStore = false; // Flag pencegah race condition saat register
+        let isRegisteringNewStore = false;
 
         window.currentUserProfile = null;
         window.registeredStoreUsers = [];
@@ -973,6 +977,9 @@
             window.currentUserProfile = profile;
             authScreen.classList.add('hidden');
 
+            // Terapkan pembatasan akses sesuai Role (Owner vs Kasir)
+            window.applyRolePermissions();
+
             const storeRef = doc(db, 'stores', profile.storeId);
             unsubscribeStoreListener = onSnapshot(storeRef, (docSnap) => {
                 if (docSnap.exists()) {
@@ -990,16 +997,19 @@
                 showToast("Akses database ditolak. Cek Firestore Rules!", "error");
             });
 
-            const usersQuery = query(collection(db, 'users'), where('storeId', '==', profile.storeId));
-            unsubscribeUsersListener = onSnapshot(usersQuery, (snapshot) => {
-                window.registeredStoreUsers = [];
-                snapshot.forEach(d => {
-                    window.registeredStoreUsers.push({ uid: d.id, ...d.data() });
+            // Hanya Owner yang perlu memantau daftar akun staf
+            if (profile.role === 'owner') {
+                const usersQuery = query(collection(db, 'users'), where('storeId', '==', profile.storeId));
+                unsubscribeUsersListener = onSnapshot(usersQuery, (snapshot) => {
+                    window.registeredStoreUsers = [];
+                    snapshot.forEach(d => {
+                        window.registeredStoreUsers.push({ uid: d.id, ...d.data() });
+                    });
+                    if (typeof renderRegisteredUsersTable === 'function') {
+                        renderRegisteredUsersTable();
+                    }
                 });
-                if (typeof renderRegisteredUsersTable === 'function') {
-                    renderRegisteredUsersTable();
-                }
-            });
+            }
         }
 
         // Helper membuat dokumen toko & profil owner di Firestore
@@ -1058,7 +1068,6 @@
 
                 let profile;
                 if (!userSnap.exists()) {
-                    // Auto-recovery: Akun ada di Auth tapi belum punya data toko di Firestore
                     const fallbackName = user.email.split('@')[0];
                     profile = await createStoreAndOwnerDocs(user.uid, user.email, 'Toko Saya', fallbackName);
                     showToast("Profil toko otomatis dipulihkan!");
@@ -1189,8 +1198,9 @@
             }
         });
 
-        // Ubah Role atau Status Akun Terdaftar
+        // Ubah Status Akun Terdaftar
         window.toggleUserStatus = async function(targetUid, currentStatus) {
+            if (!window.currentUserProfile || window.currentUserProfile.role !== 'owner') return;
             if (targetUid === window.currentUserProfile.uid) {
                 showToast("Anda tidak dapat menonaktifkan akun sendiri!", "error");
                 return;
@@ -1303,8 +1313,34 @@
             return { initial, totalIn, totalOut, currentBalance: initial + totalIn - totalOut };
         }
 
+        // ==================== ROLE-BASED ACCESS CONTROL (OWNER VS KASIR) ====================
+        function isOwnerRole() {
+            return window.currentUserProfile && window.currentUserProfile.role === 'owner';
+        }
+
+        window.applyRolePermissions = function() {
+            const owner = isOwnerRole();
+            // Sembunyikan/tampilkan menu navigasi & section khusus Owner
+            document.querySelectorAll('.owner-only-el').forEach(el => {
+                if (!el.classList.contains('page-section')) {
+                    el.classList.toggle('hidden', !owner);
+                }
+            });
+
+            // Jika Kasir sedang berada di halaman terlarang, kembalikan ke Dashboard
+            if (!owner && (currentPage === 'balance' || currentPage === 'settings')) {
+                switchPage('dashboard');
+            }
+        };
+
         let currentPage = 'dashboard';
         function switchPage(pageName) {
+            // Blokir akses Kasir ke Manajemen Saldo Kas & Pengaturan Akun
+            if (window.currentUserProfile && !isOwnerRole() && (pageName === 'balance' || pageName === 'settings')) {
+                showToast('Akses dibatasi! Hanya Owner yang dapat membuka menu ini.', 'error');
+                pageName = 'dashboard';
+            }
+
             currentPage = pageName;
             document.querySelectorAll('.page-section').forEach(sec => sec.classList.add('hidden'));
             const target = document.getElementById(`page-${pageName}`);
@@ -1678,8 +1714,9 @@
             doc.save(`Laporan_KasirinBrey_${getTodayStr(0)}.pdf`);
         }
 
-        // Balance Page
+        // Balance Page (Owner Only)
         function renderBalancePage() {
+            if (!isOwnerRole()) return;
             const totals = calculateTotals();
             document.getElementById('bal-formula-initial').textContent = formatRupiah(totals.initial);
             document.getElementById('bal-formula-in').textContent = formatRupiah(totals.totalIn);
@@ -1698,6 +1735,7 @@
 
         document.getElementById('form-initial-balance').addEventListener('submit', async function(e) {
             e.preventDefault();
+            if (!isOwnerRole()) return showToast('Akses ditolak!', 'error');
             const newInitial = parseRupiahInput(document.getElementById('input-initial-balance').value);
             const oldInitial = Number(window.appState.settings.initialBalance) || 0;
             window.appState.settings.initialBalance = newInitial;
@@ -1712,6 +1750,7 @@
 
         document.getElementById('form-adjust-balance').addEventListener('submit', async function(e) {
             e.preventDefault();
+            if (!isOwnerRole()) return showToast('Akses ditolak!', 'error');
             const actualCash = parseRupiahInput(document.getElementById('input-actual-balance').value);
             const reason = document.getElementById('input-adjust-reason').value.trim();
             const diff = actualCash - calculateTotals().currentBalance;
@@ -1733,13 +1772,13 @@
             showToast('Penyesuaian saldo tercatat!');
         });
 
-        // Settings & Registered Users Table
+        // Settings & Registered Users Table (Owner Only)
         function renderRegisteredUsersTable() {
             const tbody = document.getElementById('registered-users-tbody');
             const addBox = document.getElementById('add-staff-box');
             if (!tbody) return;
 
-            const isOwner = window.currentUserProfile?.role === 'owner';
+            const isOwner = isOwnerRole();
             if (addBox) addBox.classList.toggle('hidden', !isOwner);
 
             tbody.innerHTML = (window.registeredStoreUsers || []).map(u => {
@@ -1758,6 +1797,7 @@
         }
 
         function renderSettingsPage() {
+            if (!isOwnerRole()) return;
             document.getElementById('set-business-name').value = window.appState.settings.businessName;
             document.getElementById('set-cashier-name').value = window.currentUserProfile?.name || '';
             renderRegisteredUsersTable();
@@ -1777,6 +1817,7 @@
 
         async function addCategory(e, type) {
             e.preventDefault();
+            if (!isOwnerRole()) return showToast('Akses ditolak!', 'error');
             const inputEl = document.getElementById(type === 'IN' ? 'new-cat-in' : 'new-cat-out');
             const val = inputEl.value.trim();
             if (!val) return;
@@ -1787,6 +1828,7 @@
         }
 
         async function deleteCategory(type, idx) {
+            if (!isOwnerRole()) return showToast('Akses ditolak!', 'error');
             window.appState.categories[type].splice(idx, 1);
             await window.saveStateToCloud();
             showToast('Kategori dihapus.');
@@ -1794,6 +1836,7 @@
 
         document.getElementById('form-business-settings').addEventListener('submit', async function(e) {
             e.preventDefault();
+            if (!isOwnerRole()) return showToast('Akses ditolak!', 'error');
             const biz = document.getElementById('set-business-name').value.trim();
             const userName = document.getElementById('set-cashier-name').value.trim();
             if (biz) window.appState.settings.businessName = biz;
@@ -1804,6 +1847,7 @@
         });
 
         function downloadBackupJSON() {
+            if (!isOwnerRole()) return showToast('Akses ditolak!', 'error');
             const dl = document.createElement('a');
             dl.href = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(window.appState, null, 2));
             dl.download = `Backup_KasirinBrey_${getTodayStr(0)}.json`;
